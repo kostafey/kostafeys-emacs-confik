@@ -120,6 +120,8 @@
 ;;-------------------------------------------------------------------
 ;; Markdown
 (add-to-list 'auto-mode-alist '("\\.md$" . markdown-mode))
+;; Markdoc: Markdown plus `{% tag %}' tags, which show as plain text.
+(add-to-list 'auto-mode-alist '("\\.mdoc$" . markdown-mode))
 
 (use-package markdown-mode
   :straight (markdown-mode :type git :host github
