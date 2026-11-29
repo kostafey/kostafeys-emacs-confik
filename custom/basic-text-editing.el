@@ -404,9 +404,10 @@ buffer is not visiting a file."
     (find-alternate-file (concat "/sudo:root@localhost:" buffer-file-name))))
 
 (defun k/find-file-sudo (&rest _)
-  "Reopen the file just visited as root if necessary, after `find-file'."
-  (unless (and (not (directory-name-p buffer-file-name))
-               (file-writable-p buffer-file-name))
+  "Reopen the file just visited as root if necessary, after `find-file'.
+A directory opens in Dired, whose buffer visits no file: leave it alone."
+  (when (and buffer-file-name
+             (not (file-writable-p buffer-file-name)))
     (find-alternate-file (concat "/sudo:root@localhost:" buffer-file-name))))
 
 (advice-add 'find-file :after #'k/find-file-sudo)

@@ -129,6 +129,8 @@
 
 ;; <f4>        k/shell                       shell-conf.el
 ;; <f5>        dired-open                    dired-conf.el
+;; M-`         k/dirvish-side                dired-conf.el
+;; M-/         k/dirvish-side                dired-conf.el
 ;; <f6>        k/toggle-tab-line-breadcrumb  appearance.el
 ;; <f7>        k/rg                          rg-conf.el
 ;; C-<f7>      k/rg-file                     rg-conf.el
@@ -175,6 +177,9 @@
 ;; C-x g       ghostel                       ghostel-conf.el
 ;; C-x p m     ghostel-project               ghostel-conf.el
 ;; C-x p M     ghostel-project-list-buffers  ghostel-conf.el
+;; In ghostel-semi-char-mode
+;; M-`         k/dirvish-side                dired-conf.el
+;; M-/         k/dirvish-side                dired-conf.el
 ;;   cheat sheet, input modes bound by ghostel itself:
 ;; C-c C-e     ghostel-emacs-mode            read-only, terminal live
 ;; C-c C-t     ghostel-copy-mode             read-only, terminal frozen
@@ -360,11 +365,14 @@
 ;;----------------------------------------------------------------------
 ;; dired
 ;; In dired-mode
-;; C-<down>    dired-find-file               dired-conf.el
-;; C-<up>      dired-up-directory            dired-conf.el
+;; DEL         dired-up-directory            dired-conf.el
 ;; M-p         copy-to-clipboard-dired-current-directory dired-conf.el
 ;; C-<home>    dired-home                    dired-conf.el
 ;; C-<end>     dired-end                     dired-conf.el
+;; In Dirvish buffers
+;; `           dirvish-quit                  dired-conf.el
+;; TAB         k/dirvish-subtree-toggle      dired-conf.el
+;; DEL         k/dirvish-up-directory        dired-conf.el
 
 ;;----------------------------------------------------------------------
 ;; Org

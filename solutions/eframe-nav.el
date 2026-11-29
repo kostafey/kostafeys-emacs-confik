@@ -59,10 +59,13 @@ switching to the previous buffer."
 (defun eframe-pop-buffer (mode)
   "Focus or display the most recently used buffer in major mode MODE.
 `buffer-list' runs from the most recently selected buffer to the least,
-so the first match is the one last worked in.  Return the buffer, or nil
-if there is none."
+so the first match is the one last worked in.  Internal buffers, whose
+names start with a space, are skipped.  Return the buffer, or nil if
+there is none."
   (let ((result-buffer
-         (seq-find (lambda (buff) (eq (buffer-local-value 'major-mode buff) mode))
+         (seq-find (lambda (buff)
+                     (and (eq (buffer-local-value 'major-mode buff) mode)
+                          (not (string-prefix-p " " (buffer-name buff)))))
                    (buffer-list))))
     (when result-buffer
       (let ((win (get-buffer-window result-buffer t)))

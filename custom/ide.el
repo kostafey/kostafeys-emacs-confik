@@ -12,14 +12,6 @@
 (setq imenu-max-items 200)
 
 ;;-------------------------------------------------------------------
-;; ztree
-;;
-;
-(use-package ztree
-  :straight '(ztree :type git :host github
-			              :repo "fourier/ztree" :branch "master"))
-
-;;-------------------------------------------------------------------
 ;; flycheck - on-the-fly syntax checking, used by rust-conf and js-conf
 ;;
 (use-package flycheck
