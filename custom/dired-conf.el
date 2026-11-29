@@ -149,18 +149,26 @@ directory and lists the parent directory in place of the tree."
   :hook (dired-mode . k/dirvish-dired-setup)
   :bind (("M-`" . k/dirvish-side)
          ("M-/" . k/dirvish-side)
+         ("M-<escape>" . k/dirvish-side)
          :map dirvish-mode-map
          ("`" . dirvish-quit)
+         ("<escape>" . dirvish-quit)
          ("TAB" . k/dirvish-subtree-toggle)
          ("DEL" . k/dirvish-up-directory))
   :config
   (advice-add 'dirvish-quit :override #'k/dirvish-quit)
+  ;; Windows takes Alt+Esc for itself unless Emacs registers it as a
+  ;; hot key, which holds only while an Emacs frame has focus.
+  (when (fboundp 'w32-register-hot-key)
+    (w32-register-hot-key (kbd "M-<escape>")))
   (dirvish-override-dired-mode))
 
 ;; Ghostel's semi-char mode would send these keys on to the program.
 (with-eval-after-load 'ghostel
   (define-key ghostel-semi-char-mode-map (kbd "M-`") #'k/dirvish-side)
-  (define-key ghostel-semi-char-mode-map (kbd "M-/") #'k/dirvish-side))
+  (define-key ghostel-semi-char-mode-map (kbd "M-/") #'k/dirvish-side)
+  (define-key ghostel-semi-char-mode-map (kbd "M-<escape>")
+              #'k/dirvish-side))
 
 (provide 'dired-conf)
 

@@ -131,6 +131,7 @@
 ;; <f5>        dired-open                    dired-conf.el
 ;; M-`         k/dirvish-side                dired-conf.el
 ;; M-/         k/dirvish-side                dired-conf.el
+;; M-<escape>  k/dirvish-side                dired-conf.el
 ;; <f6>        k/toggle-tab-line-breadcrumb  appearance.el
 ;; <f7>        k/rg                          rg-conf.el
 ;; C-<f7>      k/rg-file                     rg-conf.el
@@ -180,6 +181,7 @@
 ;; In ghostel-semi-char-mode
 ;; M-`         k/dirvish-side                dired-conf.el
 ;; M-/         k/dirvish-side                dired-conf.el
+;; M-<escape>  k/dirvish-side                dired-conf.el
 ;;   cheat sheet, input modes bound by ghostel itself:
 ;; C-c C-e     ghostel-emacs-mode            read-only, terminal live
 ;; C-c C-t     ghostel-copy-mode             read-only, terminal frozen
@@ -371,6 +373,7 @@
 ;; C-<end>     dired-end                     dired-conf.el
 ;; In Dirvish buffers
 ;; `           dirvish-quit                  dired-conf.el
+;; <escape>    dirvish-quit                  dired-conf.el
 ;; TAB         k/dirvish-subtree-toggle      dired-conf.el
 ;; DEL         k/dirvish-up-directory        dired-conf.el
 
