@@ -51,7 +51,10 @@
   (define-key dired-mode-map (kbd "M-p")
               'copy-to-clipboard-dired-current-directory)
   (define-key dired-mode-map (kbd "C-<home>") 'dired-home)
-  (define-key dired-mode-map (kbd "C-<end>") 'dired-end))
+  (define-key dired-mode-map (kbd "C-<end>") 'dired-end)
+  (define-key dired-mode-map (kbd "C-M-d") 'dired-find-file)
+  ;; No `dired-next-subdir': the global `k/project-find-file' instead.
+  (define-key dired-mode-map (kbd "C-M-n") nil))
 
 ;;-------------------------------------------------------------------
 ;; dirvish - Dired with expandable subtrees and a project tree in a

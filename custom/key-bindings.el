@@ -371,6 +371,7 @@
 ;; M-p         copy-to-clipboard-dired-current-directory dired-conf.el
 ;; C-<home>    dired-home                    dired-conf.el
 ;; C-<end>     dired-end                     dired-conf.el
+;; C-M-d       dired-find-file               dired-conf.el
 ;; In Dirvish buffers
 ;; `           dirvish-quit                  dired-conf.el
 ;; <escape>    dirvish-quit                  dired-conf.el
