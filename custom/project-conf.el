@@ -98,4 +98,67 @@ filename.scala:123
 ;; List of additional markers to signal project roots.
 (setq project-vc-extra-root-markers '(".project"))
 
+(defun k/outer-git-repository (root)
+  "Return the git repository up to two levels above ROOT, or ROOT itself.
+ROOT is the absolute directory name of a git repository.  Of its parent
+and its grandparent, the higher one with a `.git' of its own wins, so
+ROOT is among the repositories `k/git-repositories-under' finds below
+it.  Nothing higher is looked at."
+  (let* ((parent (file-name-directory (directory-file-name root)))
+         (grandparent (file-name-directory (directory-file-name parent))))
+    (cond ((and (not (equal grandparent parent))
+                (file-exists-p (concat grandparent ".git")))
+           grandparent)
+          ((and (not (equal parent root))
+                (file-exists-p (concat parent ".git")))
+           parent)
+          (t root))))
+
+(defun k/marked-project-root (directory)
+  "Return the nearest directory at or above DIRECTORY with a root marker.
+The markers are the file names of `project-vc-extra-root-markers', such
+as `.project', taken literally -- no wildcards.  Nil when there is none,
+or for a remote DIRECTORY."
+  (let ((markers (bound-and-true-p project-vc-extra-root-markers)))
+    (when (and markers (not (file-remote-p directory)))
+      (when-let* ((root (locate-dominating-file
+                         directory
+                         (lambda (dir)
+                           (seq-some (lambda (marker)
+                                       (file-exists-p
+                                        (expand-file-name marker dir)))
+                                     markers)))))
+        (file-name-as-directory (expand-file-name root))))))
+
+(defun k/project-root (&optional directory)
+  "Return the root of the project DIRECTORY belongs to, a directory name.
+DIRECTORY defaults to the directory of the buffer's file (for an
+indirect buffer, its base buffer's file), or `default-directory' for a
+buffer visiting no file.
+
+The project starts from the git repository holding DIRECTORY, found by
+its `.git' without running git.  A repository up to two levels above
+it, see `k/outer-git-repository', is the root instead.  A directory
+higher still, marked as a project root by
+`project-vc-extra-root-markers' (a `.project' file, say), see
+`k/marked-project-root', is the root then: it need not be a repository
+itself.  Outside a repository the marked directory above DIRECTORY is
+the root.  Without either DIRECTORY itself stands for the root."
+  (let* ((directory
+          (file-name-as-directory
+           (expand-file-name
+            (or directory
+                (when-let* ((file (buffer-file-name (buffer-base-buffer))))
+                  (file-name-directory file))
+                default-directory))))
+         (top (locate-dominating-file directory ".git"))
+         (repository (and top
+                          (k/outer-git-repository
+                           (file-name-as-directory (expand-file-name top))))))
+    ;; The search starts at REPOSITORY, so a marked directory is never
+    ;; below it.
+    (or (k/marked-project-root (or repository directory))
+        repository
+        directory)))
+
 (provide 'project-conf)

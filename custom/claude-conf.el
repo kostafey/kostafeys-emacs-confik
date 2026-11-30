@@ -1,5 +1,7 @@
 ;;; claude-conf.el  -*- lexical-binding: t -*-
 
+(require 'project-conf)                 ; for `k/project-root'
+
 ;; `web-server' is a hard dependency of claude-code-ide, but straight names
 ;; local repo directories after the repo basename alone, and two unrelated
 ;; projects share the name "emacs-web-server": eschulte's (this package) and
@@ -142,6 +144,19 @@ Honours CLAUDE_CONFIG_DIR, which moves the CLI's configuration directory."
 (with-eval-after-load 'claude-code-ide-mcp
   (advice-add 'claude-code-ide-mcp--lockfile-directory
               :filter-return #'k/claude-code-ide-mcp--lockfile-directory))
+
+;; Every command of the package -- starting an instance, switching to one,
+;; sending it a prompt, the menu -- learns from
+;; `claude-code-ide--get-working-directory' which directory Claude Code runs
+;; in, and that answers with the buffer's `project-current': the innermost
+;; repository.  A file of a repository nested in the project's own -- notes
+;; kept in a "notes/" repository of their own, say -- would start Claude Code
+;; in "notes/", blind to the project around it, and never find the instance
+;; running at the project root.  The root is the one
+;; `k/multi-magit-project-status' covers instead, see `k/project-root'.
+(with-eval-after-load 'claude-code-ide
+  (advice-add 'claude-code-ide--get-working-directory
+              :override #'k/project-root))
 
 ;; The package ties a buffer to its instances by exact project root: the
 ;; buffer's `project-current' has to be the very directory the session was

@@ -1,5 +1,6 @@
 ;;; -*- lexical-binding: t -*-
 (require 'cl-lib)
+(require 'project-conf)                 ; for `k/project-root'
 
 (straight-use-package
  '(magit :type git :host github
@@ -145,68 +146,13 @@ subprocess per handled backend, slow on Windows)."
            (multi-magit-status))
           (t (magit-status)))))
 
-(defun k/outer-git-repository (root)
-  "Return the git repository up to two levels above ROOT, or ROOT itself.
-ROOT is the absolute directory name of a git repository.  Of its parent
-and its grandparent, the higher one with a `.git' of its own wins, so
-ROOT is among the repositories `k/git-repositories-under' finds below
-it.  Nothing higher is looked at."
-  (let* ((parent (file-name-directory (directory-file-name root)))
-         (grandparent (file-name-directory (directory-file-name parent))))
-    (cond ((and (not (equal grandparent parent))
-                (file-exists-p (concat grandparent ".git")))
-           grandparent)
-          ((and (not (equal parent root))
-                (file-exists-p (concat parent ".git")))
-           parent)
-          (t root))))
-
-(defvar project-vc-extra-root-markers)
-
-(defun k/marked-project-root (directory)
-  "Return the nearest directory at or above DIRECTORY with a root marker.
-The markers are the file names of `project-vc-extra-root-markers', such
-as `.project', taken literally -- no wildcards.  Nil when there is none,
-or for a remote DIRECTORY."
-  (let ((markers (bound-and-true-p project-vc-extra-root-markers)))
-    (when (and markers (not (file-remote-p directory)))
-      (when-let* ((root (locate-dominating-file
-                         directory
-                         (lambda (dir)
-                           (seq-some (lambda (marker)
-                                       (file-exists-p
-                                        (expand-file-name marker dir)))
-                                     markers)))))
-        (file-name-as-directory (expand-file-name root))))))
-
 (defun k/multi-magit-project-status ()
   "Open `multi-magit-status' at the root of the current project.
-The project starts from the git repository holding the buffer's file
-\(for an indirect buffer, its base buffer's file), or
-`default-directory' for a buffer visiting no file, found by its
-`.git' without running git.  A repository up to two levels above it,
-see `k/outer-git-repository', is the root instead.  A directory higher
-still, marked as a project root by `project-vc-extra-root-markers' (a
-`.project' file, say), see `k/marked-project-root', is the root then:
-it need not be a repository itself.  Outside a repository the marked
-directory above the starting one is the root.  The status covers the root, when it is a
-repository, and the git repositories up to two levels below it, see
-`k/git-repositories-under'.  Without either the directory itself
-stands for the root, and the status covers the repositories below it."
+The root is the one `k/project-root' finds for the current buffer.  The
+status covers the root, when it is a repository, and the git
+repositories up to two levels below it, see `k/git-repositories-under'."
   (interactive)
-  (let* ((file (buffer-file-name (buffer-base-buffer)))
-         (directory (file-name-as-directory
-                     (expand-file-name
-                      (if file (file-name-directory file) default-directory))))
-         (top (locate-dominating-file directory ".git"))
-         (repository (and top
-                          (k/outer-git-repository
-                           (file-name-as-directory (expand-file-name top)))))
-         ;; The search starts at REPOSITORY, so a marked directory is
-         ;; never below it.
-         (root (or (k/marked-project-root (or repository directory))
-                   repository
-                   directory))
+  (let* ((root (k/project-root))
          (repositories (append (and (file-exists-p (concat root ".git"))
                                     (list root))
                                (k/git-repositories-under root))))

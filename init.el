@@ -40,6 +40,7 @@
 (require 'appearance)
 (require 'minibuffer-conf)
 (require 'pijul-conf)
+(require 'project-conf)
 (require 'version-control)
 (require 'rg-conf)
 ;;-------------------------------------------------------------------
@@ -55,7 +56,6 @@
 (require 'completition-corfu-conf)
 (require 'dict-conf)
 (require 'ru-typo-conf)
-(require 'project-conf)
 (require 'shell-conf)
 (require 'dired-conf)
 (require 'reencoding-file)
