@@ -1,4 +1,6 @@
 ;;; -*- lexical-binding: t -*-
+(require 'cl-lib)
+(require 'project-conf)                 ; for `k/project-root'
 ;;-------------------------------------------------------------------
 
 ;; Keep a single dired buffer: going into a directory (RET) or up (^)
@@ -79,12 +81,32 @@ window quits that Dired window too."
   "Toggle the side tree like `dirvish-side', showing the current file.
 When the tree is visible, `dirvish-side' only selects it; first move it
 to the line of this buffer's file, expanding the subtrees on the way
-and switching the tree to the file's project if needed."
+and switching the tree to the file's project if needed.  The project
+root is the one `k/project-root' finds."
   (interactive)
   (require 'dirvish-side)
   (when buffer-file-name
     (dirvish-side--auto-jump))
   (call-interactively #'dirvish-side))
+
+;; `dirvish-side' opens the tree at `dirvish--vc-root-dir' of the buffer,
+;; and `dirvish-side--auto-jump' moves the tree there for a file outside it.
+;; That is `vc-root-dir', the innermost repository: a file of a repository
+;; nested in the project's own -- notes kept in a "notes/" repository of
+;; their own, say -- would get a tree of "notes/" alone.  The tree takes the
+;; root `k/multi-magit-project-status' covers instead.  Only these two
+;; functions: dirvish-peek expands `project-file' candidates against
+;; `dirvish--vc-root-dir' too, and those are relative to the root of
+;; `project-current'.
+(defun k/dirvish-side--project-root (fn &rest args)
+  "Call FN with ARGS, the project root of Dirvish being `k/project-root'."
+  (cl-letf (((symbol-function 'dirvish--vc-root-dir) #'k/project-root))
+    (apply fn args)))
+
+(with-eval-after-load 'dirvish-side
+  (advice-add 'dirvish-side :around #'k/dirvish-side--project-root)
+  (advice-add 'dirvish-side--auto-jump
+              :around #'k/dirvish-side--project-root))
 
 (defun k/dirvish-render-deselected (window)
   "Render the line highlight of Dirvish WINDOW as unfocused.
