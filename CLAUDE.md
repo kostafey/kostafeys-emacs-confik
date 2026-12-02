@@ -84,7 +84,11 @@ the source of truth.
   subheading naming the mode; an unbinding shows `nil` as the command.
   Cheat-sheet lines for keys a package binds itself may put a short
   description in place of the file. Update the reference whenever a
-  binding is added, moved or removed.
+  binding is added, moved or removed, if it tells the reader something
+  new. A mode map binding that only repeats a global key with the same
+  command, because the mode would otherwise take the key (as ghostel's
+  semi-char map does with `<f1>` or `<f4>`), is not listed: the global
+  line already covers it.
 
 ## `.gitignore` — whitelist model
 
