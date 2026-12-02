@@ -128,6 +128,7 @@ forwarding to pick the text up."
          ("C-r"  . isearch-backward)
          ("M-a"  . ace-jump-mode)
          ("<f1>" . consult-buffer)
+         ("<f4>" . k/shell)
          ;; Only in semi-char mode: copy mode keeps M-w for
          ;; `ghostel-readonly-copy', which is what it is there for.
          ("M-w"  . get-vc-status)
