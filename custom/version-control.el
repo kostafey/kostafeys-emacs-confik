@@ -10,7 +10,12 @@
  '(multi-magit :type git :host nil
                :repo "https://github.com/luismbo/multi-magit.git"
                :branch "master"
-               :remote "upstream"))
+               ;; Remotes named the GitHub way, not straight's: `origin' is
+               ;; the fork, `upstream' the original.
+               :remote "upstream"
+               :fork (:repo "https://github.com/kostafey/multi-magit.git"
+                      :branch "visit-repo-heading"
+                      :remote "origin")))
 (straight-use-package
  '(darcsum :type git :host github
            :repo "emacsmirror/darcsum" :branch "master"))
