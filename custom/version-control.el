@@ -167,6 +167,25 @@ repositories up to two levels below it, see `k/git-repositories-under'."
     (setq multi-magit-selected-repositories repositories)
     (multi-magit-status)))
 
+(defvar magit-display-buffer-function)
+(declare-function magit-status-setup-buffer "magit-status" (&optional directory))
+(declare-function magit-section-value-if "magit-section" (condition &optional section))
+
+(defun k/multi-magit-repo-visit ()
+  "Replace the multi-magit status buffer with `magit-status' of a repository.
+The repository is the one of the section at point.  Its status buffer
+takes the selected window, and the multi-magit buffer is killed."
+  (interactive)
+  (let ((repo (magit-section-value-if '(multi-magit-repo multi-magit-status)))
+        (multi-buffer (current-buffer)))
+    (unless repo
+      (user-error "No repository at point"))
+    (let ((magit-display-buffer-function
+           (lambda (buffer)
+             (display-buffer buffer '(display-buffer-same-window)))))
+      (magit-status-setup-buffer repo))
+    (kill-buffer multi-buffer)))
+
 ;; `git-gutter:in-git-repository-p' shells out to `git rev-parse
 ;; --is-inside-work-tree', and `global-git-gutter-mode' asks it twice for
 ;; every file opened: `after-change-major-mode-hook' runs once for the
@@ -304,6 +323,11 @@ the Magit buffer stays visible.  Cf. `hop-at-point-other-window'."
 (with-eval-after-load 'magit-status
   (define-key magit-status-mode-map (kbd "C-x d")
               'k/magit-diff-visit-worktree-file-other-window))
+
+;; The keymap of a repository section, on its heading line.
+(with-eval-after-load 'multi-magit
+  (define-key magit-multi-magit-status-section-map
+              (kbd "<remap> <magit-visit-thing>") 'k/multi-magit-repo-visit))
 
 (with-eval-after-load 'diffview
   (define-key diffview-mode-map (kbd "<next>") 'k/diffview-page-down)

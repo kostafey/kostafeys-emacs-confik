@@ -323,6 +323,8 @@
 ;; C-c @       agent-review-send-to          agent-review-conf.el
 ;; In magit-status-mode
 ;; C-x d       k/magit-diff-visit-worktree-file-other-window version-control.el
+;; In multi-magit-status-mode, on a repository heading
+;; RET         k/multi-magit-repo-visit      version-control.el
 ;; In pijul-commit-mode, read-only buffers such as *pijul-record-preview*
 ;; q           k/pijul-commit-quit           pijul-conf.el
 ;; c           k/pijul-record                pijul-conf.el
