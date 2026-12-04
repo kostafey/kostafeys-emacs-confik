@@ -108,6 +108,99 @@ root is the one `k/project-root' finds."
   (advice-add 'dirvish-side--auto-jump
               :around #'k/dirvish-side--project-root))
 
+;; For a Git directory dirvish-vc starts `emacs -batch', which runs
+;; `vc-state-refresh' (a `git status') and `git log -1' for every entry:
+;; on Windows several seconds for a directory, again for each expanded
+;; subtree.  This method, more specific than dirvish-vc's for Git only,
+;; asks one `git status' for the whole directory instead.  It leaves out
+;; the `git-msg' attribute, which neither attribute list shows.
+(defun k/dirvish--git-xy-state (xy)
+  "Return the `vc-state' of the `git status --porcelain' code XY."
+  (pcase xy
+    ("??" 'unregistered)
+    ("!!" 'ignored)
+    ((or "DD" "AA" (pred (string-search "U"))) 'conflict)
+    ((pred (string-prefix-p "D")) 'removed)
+    ((pred (string-suffix-p "D")) 'missing)
+    ((pred (string-prefix-p "A")) 'added)
+    (_ 'edited)))
+
+(defun k/dirvish--git-states (output prefix)
+  "Parse OUTPUT of `git status --porcelain -z --branch'.
+PREFIX is the directory relative to the repository root, \"\" for the
+root itself.  Return (INFO WHOLE STATES): INFO for the `vc-info' mode
+line segment, WHOLE the state of an untracked or ignored directory
+containing the whole PREFIX, else nil, and STATES a table from the names
+in PREFIX to their states.  A directory with changes inside is `edited'."
+  (let ((states (make-hash-table :test #'equal))
+        info whole)
+    (dolist (rec (split-string output "\0" t))
+      (if (string-prefix-p "## " rec)
+          (setq info (concat "Git:" (car (split-string (substring rec 3)
+                                                       "\\.\\.\\."))))
+        (let ((state (k/dirvish--git-xy-state (substring rec 0 2)))
+              (path (substring rec 3)))
+          (cond
+           ((and (string-suffix-p "/" path) (string-prefix-p path prefix))
+            (setq whole state))
+           ((string-prefix-p prefix path)
+            (let* ((rest (substring path (length prefix)))
+                   (slash (string-search "/" rest)))
+              (if (and slash (< (1+ slash) (length rest)))
+                  (unless (eq state 'ignored)
+                    (puthash (substring rest 0 slash) 'edited states))
+                (puthash (if slash (substring rest 0 slash) rest)
+                         state states))))))))
+    (list info whole states)))
+
+(with-eval-after-load 'dirvish-vc
+  (require 'vc-git)
+  (cl-defmethod dirvish-data-for-dir
+    (dir buffer inhibit-setup
+         &context ((dirvish-prop :vc-backend) (eql 'Git))
+         &context ((dirvish-prop :remote) symbol))
+    "Fetch the Git states of DIR's files for BUFFER with one `git status'.
+Run `dirvish-setup-hook' then unless INHIBIT-SETUP is non-nil."
+    (let* ((default-directory (file-name-as-directory (expand-file-name dir)))
+           (root (locate-dominating-file default-directory ".git"))
+           (rel (and root (file-relative-name default-directory root)))
+           (prefix (if (member rel '(nil "./")) "" (file-name-as-directory rel))))
+      (if (not root)
+          (cl-call-next-method)
+        (make-process
+         :name "dirvish-git-status"
+         :buffer (generate-new-buffer " *dirvish-git-status*" t)
+         :command (list vc-git-program "--no-optional-locks" "status"
+                        "--porcelain" "-z" "--branch" "--no-renames"
+                        "--untracked-files=normal" "--ignored=matching"
+                        "--" ".")
+         :coding 'utf-8 :connection-type 'pipe :noquery t
+         :sentinel
+         (lambda (proc _event)
+           (when (memq (process-status proc) '(exit signal))
+             (let ((out (with-current-buffer (process-buffer proc)
+                          (buffer-string)))
+                   (ok (eq (process-exit-status proc) 0)))
+               (kill-buffer (process-buffer proc))
+               (when (buffer-live-p buffer)
+                 (with-current-buffer buffer
+                   (when ok
+                     (pcase-let ((`(,info ,whole ,states)
+                                  (k/dirvish--git-states out prefix)))
+                       (dolist (file (directory-files dir t nil t))
+                         (let* ((key (secure-hash 'md5 file))
+                                (orig (gethash key dirvish--dir-data))
+                                (name (file-name-nondirectory file)))
+                           (setf (plist-get orig :vc-state)
+                                 (cond ((equal name ".git") 'ignored)
+                                       (whole)
+                                       ((gethash name states))
+                                       (t 'up-to-date)))
+                           (puthash key orig dirvish--dir-data)))
+                       (dirvish-prop :vc-info info)))
+                   (unless inhibit-setup (run-hooks 'dirvish-setup-hook))
+                   (dirvish--redisplay)))))))))))
+
 (defun k/dirvish-render-deselected (window)
   "Render the line highlight of Dirvish WINDOW as unfocused.
 Dirvish renders it only while one of its windows is selected, so a
