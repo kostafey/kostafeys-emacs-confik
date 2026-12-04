@@ -228,6 +228,32 @@ On a file `dirvish-subtree-toggle' visits it in the next window."
     (when (and file (file-directory-p file))
       (dirvish-subtree-toggle))))
 
+;; `dirvish-override-dired-mode' gives every Dired buffer `dirvish-mode-map';
+;; where the cursor shows (`dirvish-hide-cursor'), <left> and <right> keep
+;; moving it along the line.
+(defun k/dirvish-subtree-expand ()
+  "Expand the directory at point; do nothing on a file or an expanded one.
+With a visible cursor move it forward instead, like `right-char'."
+  (interactive)
+  (if (not (dirvish--apply-hiding-p dirvish-hide-cursor))
+      (call-interactively #'right-char)
+    (let ((file (dired-get-filename nil t)))
+      (when (and file (file-directory-p file)
+                 (not (and (featurep 'dirvish-subtree)
+                           (dirvish-subtree--expanded-p))))
+        (dirvish-subtree-toggle)))))
+
+(defun k/dirvish-subtree-collapse ()
+  "Collapse the expanded directory at point.
+Elsewhere in a subtree go to the line of its directory.  With a visible
+cursor move it backward instead, like `left-char'."
+  (interactive)
+  (cond ((not (dirvish--apply-hiding-p dirvish-hide-cursor))
+         (call-interactively #'left-char))
+        ((not (featurep 'dirvish-subtree)))
+        ((dirvish-subtree--expanded-p) (dirvish-subtree-toggle))
+        ((dirvish-subtree--parent) (dirvish-subtree-up))))
+
 (defun k/dirvish-up-directory ()
   "Go to the parent directory, inside an expanded subtree to its line.
 There `dired-up-directory' does not find the line of the subtree's
@@ -272,6 +298,8 @@ directory and lists the parent directory in place of the tree."
          ("`" . dirvish-quit)
          ("<escape>" . dirvish-quit)
          ("TAB" . k/dirvish-subtree-toggle)
+         ("<right>" . k/dirvish-subtree-expand)
+         ("<left>" . k/dirvish-subtree-collapse)
          ("DEL" . k/dirvish-up-directory))
   :config
   (advice-add 'dirvish-quit :override #'k/dirvish-quit)
