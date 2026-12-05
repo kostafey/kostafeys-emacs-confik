@@ -15,6 +15,15 @@
 ;;===================================================================
 
 ;;===================================================================
+;; Paragraphs
+;;
+;; M-q         fill-paragraph                Emacs default
+;; M-Q         unfill-paragraph              basic-keys.el
+;; C-c q       k/markdown-yank-quote         text-modes-conf.el
+;;
+;;===================================================================
+
+;;===================================================================
 ;; Advanced navigation
 ;;
 ;; C-<f3>      k/highlight-thing-at-point    advanced-navigation.el

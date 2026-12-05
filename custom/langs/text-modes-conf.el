@@ -133,6 +133,23 @@
               ;; Plain `delete-backward-char', no outdenting by levels.
               ("DEL" . nil)))
 
+(defun k/markdown-yank-quote ()
+  "Insert the last kill as a Markdown quote, filled to `fill-column'.
+The lines of the kill are joined into one paragraph, each line of
+the result starts with \"> \"."
+  (interactive "*")
+  (let ((text (string-trim (current-kill 0)))
+        (column fill-column))
+    (insert
+     (with-temp-buffer
+       (delay-mode-hooks (markdown-mode))
+       (setq fill-column column)
+       (insert "> " (replace-regexp-in-string "[ \t]*\n[ \t]*" " " text))
+       (fill-paragraph)
+       (buffer-string)))))
+
+(global-set-key (kbd "C-c q") 'k/markdown-yank-quote)
+
 (use-package markdown-toc
   :straight '(markdown-toc :type git :host github
 			                     :repo "ardumont/markdown-toc" :branch "master"))

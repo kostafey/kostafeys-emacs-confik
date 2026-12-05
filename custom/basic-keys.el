@@ -307,7 +307,7 @@
 ;;-------------------------------------------------------------------
 ;; Paragraph operations
 
-(global-set-key (kbd "C-c q")  'unfill-paragraph)
+(global-set-key (kbd "M-Q")  'unfill-paragraph)
 
 ;;-------------------------------------------------------------------
 ;; Word operations
