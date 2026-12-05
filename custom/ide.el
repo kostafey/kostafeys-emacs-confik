@@ -37,11 +37,14 @@ is visible, otherwise show it in place of the side tree."
              (with-current-buffer (window-buffer (selected-window))
                (imenu-list-minor-mode 1))))))
 
-;; An imenu submenu has no position of its own, so `org-imenu-get-tree'
-;; gives a heading with subheadings twice: a submenu of them and, right
+;; An imenu submenu has no position of its own.  Eglot puts the region of
+;; a symbol with children in the `imenu-region' property of the submenu's
+;; name, which imenu itself jumps to.  `org-imenu-get-tree' gives a
+;; heading with subheadings twice instead: a submenu of them and, right
 ;; after it, an item of the same name to jump to the heading.  The outline
-;; shows the submenu alone, which keeps the item's position: RET on it
-;; jumps there (TAB still folds it) and point there highlights it.
+;; shows the submenu alone, which keeps the item's position.  RET on a
+;; submenu with a position jumps there (TAB still folds it) and point
+;; there highlights it.
 (defun k/imenu-list--merge-parents (entries)
   "Return ENTRIES with each submenu merged with the item after it.
 Only an item of the same name as the submenu just before it is merged:
@@ -64,9 +67,13 @@ of its name.  ENTRIES is not modified."
     (nreverse result)))
 
 (defun k/imenu-list--entry-position (entry)
-  "Return the raw position of ENTRY, nil for a submenu without one."
+  "Return the raw position of ENTRY, nil for a submenu without one.
+A submenu has the position `k/imenu-list--merge-parents' gives it, or
+the start of the `imenu-region' of its name."
   (cond ((imenu--subalist-p entry)
-         (get-text-property 0 'k/imenu-list-position (car entry)))
+         (let ((name (car entry)))
+           (or (get-text-property 0 'k/imenu-list-position name)
+               (car (get-text-property 0 'imenu-region name)))))
         ((listp (cdr entry)) (cadr entry))  ; a special entry of imenu
         (t (cdr entry))))
 
