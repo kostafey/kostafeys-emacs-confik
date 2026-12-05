@@ -59,15 +59,19 @@ With a prefix argument UNIQUE, make NEWNAME unique by appending <N>."
         (set-buffer-modified-p nil)
         t))))
 
+(defun file-ops-native-path (file)
+  "Return FILE as the system writes paths.
+On Windows with backslashes and an upper-case drive letter."
+  (if (eq system-type 'windows-nt)
+      (let ((uri (replace-regexp-in-string "/" "\\\\" file)))
+        (concat (upcase (substring uri 0 1))
+                (substring uri 1)))
+    file))
+
 (defun copy-to-clipboard-buffer-file-path ()
   "Copy current file path to the clipboard."
   (interactive)
-  (let* ((value (if (eq system-type 'windows-nt)
-                    (let ((uri (replace-regexp-in-string
-                                "/" "\\\\" (buffer-file-name))))
-                      (concat (upcase (substring uri 0 1))
-                              (substring uri 1)))
-                  (buffer-file-name)))
+  (let* ((value (file-ops-native-path (buffer-file-name)))
          (result (kill-new value)))
     (message "%s" value)
     result))
@@ -125,7 +129,7 @@ With an active region, copy the range of lines it spans instead, as
   (interactive)
   (if (buffer-file-name)
       (let ((formatted-string (format "%s:%s"
-                                      (buffer-file-name)
+                                      (file-ops-native-path (buffer-file-name))
                                       (file-ops--line-reference))))
         (kill-new formatted-string)
         (message "%s" formatted-string))

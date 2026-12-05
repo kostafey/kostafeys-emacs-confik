@@ -1,6 +1,7 @@
 ;;; -*- lexical-binding: t -*-
 (require 'cl-lib)
 (require 'project-conf)                 ; for `k/project-root'
+(require 'file-ops)                     ; for `file-ops-native-path'
 ;;-------------------------------------------------------------------
 
 ;; Keep a single dired buffer: going into a directory (RET) or up (^)
@@ -254,6 +255,26 @@ cursor move it backward instead, like `left-char'."
         ((dirvish-subtree--expanded-p) (dirvish-subtree-toggle))
         ((dirvish-subtree--parent) (dirvish-subtree-up))))
 
+(defun k/dirvish-copy-file-name ()
+  "Copy the name of the file or directory at point to the clipboard."
+  (interactive)
+  (if-let* ((file (dired-get-filename nil t)))
+      (let ((name (file-name-nondirectory file)))
+        (kill-new name)
+        (message "%s" name))
+    (user-error "No file on this line")))
+
+(defun k/dirvish-copy-file-path ()
+  "Copy the full path of the file or directory at point to the clipboard.
+Off a file line copy the current directory, as
+`copy-to-clipboard-dired-current-directory' does."
+  (interactive)
+  (if-let* ((file (dired-get-filename nil t)))
+      (let ((path (file-ops-native-path file)))
+        (kill-new path)
+        (message "%s" path))
+    (copy-to-clipboard-dired-current-directory)))
+
 (defun k/dirvish-up-directory ()
   "Go to the parent directory, inside an expanded subtree to its line.
 There `dired-up-directory' does not find the line of the subtree's
@@ -300,6 +321,8 @@ directory and lists the parent directory in place of the tree."
          ("TAB" . k/dirvish-subtree-toggle)
          ("<right>" . k/dirvish-subtree-expand)
          ("<left>" . k/dirvish-subtree-collapse)
+         ("M-f" . k/dirvish-copy-file-name)
+         ("M-p" . k/dirvish-copy-file-path)
          ("DEL" . k/dirvish-up-directory))
   :config
   (advice-add 'dirvish-quit :override #'k/dirvish-quit)

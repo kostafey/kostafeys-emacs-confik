@@ -380,6 +380,8 @@
 ;; TAB         k/dirvish-subtree-toggle      dired-conf.el
 ;; <right>     k/dirvish-subtree-expand      dired-conf.el
 ;; <left>      k/dirvish-subtree-collapse    dired-conf.el, else to parent
+;; M-f         k/dirvish-copy-file-name      dired-conf.el
+;; M-p         k/dirvish-copy-file-path      dired-conf.el
 ;; DEL         k/dirvish-up-directory        dired-conf.el
 
 ;;----------------------------------------------------------------------
