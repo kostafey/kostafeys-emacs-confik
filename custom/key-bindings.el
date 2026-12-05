@@ -129,7 +129,7 @@
 
 ;; <f4>        k/shell                       shell-conf.el
 ;; <f5>        dired-open                    dired-conf.el
-;; M-`         k/dirvish-side                dired-conf.el
+;; M-`         k/outline-side                ide.el
 ;; M-/         k/dirvish-side                dired-conf.el
 ;; M-<escape>  k/dirvish-side                dired-conf.el
 ;; <f6>        k/toggle-tab-line-breadcrumb  appearance.el
@@ -179,7 +179,7 @@
 ;; C-x p m     ghostel-project               ghostel-conf.el
 ;; C-x p M     ghostel-project-list-buffers  ghostel-conf.el
 ;; In ghostel-semi-char-mode
-;; M-`         k/dirvish-side                dired-conf.el
+;; M-`         k/outline-side                ide.el
 ;; M-/         k/dirvish-side                dired-conf.el
 ;; M-<escape>  k/dirvish-side                dired-conf.el
 ;;   cheat sheet, input modes bound by ghostel itself:
@@ -383,6 +383,17 @@
 ;; M-f         k/dirvish-copy-file-name      dired-conf.el
 ;; M-p         k/dirvish-copy-file-path      dired-conf.el
 ;; DEL         k/dirvish-up-directory        dired-conf.el
+
+;;----------------------------------------------------------------------
+;; imenu-list
+;; In imenu-list-major-mode (*Ilist*)
+;; `           imenu-list-quit-window        ide.el
+;; TAB         hs-toggle-hiding              ide.el, on the buttons too
+;;   cheat sheet, keys bound by imenu-list itself:
+;; RET         imenu-list-ret-dwim           jump, to a heading too
+;; SPC         imenu-list-display-dwim       show, stay in the list
+;; g           imenu-list-refresh            rebuild the list
+;; q           imenu-list-quit-window        close the outline
 
 ;;----------------------------------------------------------------------
 ;; Org

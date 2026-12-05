@@ -78,14 +78,23 @@ window quits that Dired window too."
       (cl-incf ct)
       (quit-window))))
 
+(defvar imenu-list-buffer-name)
+(declare-function imenu-list-minor-mode "imenu-list" (&optional arg))
+
 (defun k/dirvish-side ()
   "Toggle the side tree like `dirvish-side', showing the current file.
 When the tree is visible, `dirvish-side' only selects it; first move it
 to the line of this buffer's file, expanding the subtrees on the way
 and switching the tree to the file's project if needed.  The project
-root is the one `k/project-root' finds."
+root is the one `k/project-root' finds.  An outline of `k/outline-side'
+in the side window gives its place to the tree."
   (interactive)
   (require 'dirvish-side)
+  (when (and (bound-and-true-p imenu-list-buffer-name)
+             (get-buffer-window imenu-list-buffer-name))
+    (imenu-list-minor-mode -1)
+    ;; Called from the outline window, go on from the one now selected.
+    (set-buffer (window-buffer (selected-window))))
   (when buffer-file-name
     (dirvish-side--auto-jump))
   (call-interactively #'dirvish-side))

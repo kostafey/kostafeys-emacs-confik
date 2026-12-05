@@ -8,6 +8,10 @@
 
 (use-package org
   :mode ("\\.org\\'" . org-mode)
+  :custom
+  ;; Headings down to level 3 in imenu: `consult-imenu', the outline of
+  ;; `k/outline-side' and speedbar.
+  (org-imenu-depth 3)
   :config (progn
             (define-key org-mode-map (kbd "C-c C-r") verb-command-map)
 
