@@ -83,6 +83,9 @@
   :bind (("M-<f1>" . k/notes)
          ("C-x M-<f1>" . k/notes-search)))
 
+(with-eval-after-load 'ghostel
+  (define-key ghostel-semi-char-mode-map (kbd "M-<f1>") #'k/notes))
+
 ;;-------------------------------------------------------------------
 ;; temporary-persistent
 ;;
