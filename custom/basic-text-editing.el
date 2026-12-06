@@ -2,39 +2,6 @@
 
 ;; No third-party dependencies.
 
-(defun count-words-region (beginning end arg)
-  "Counting words (chars) in the selected area.
-arg - is a searching word (char)"
-  (interactive "r\nMSearching word or char: ")
-
-  (message "Counting ... ")
-  (save-excursion
-    (goto-char beginning)
-    (let ((count 0)
-          (search-word arg))
-
-      (while (and (< (point) end)
-                  (search-forward search-word end t))
-        (setq count (1+ count)))
-
-      (message
-       "There is %d words in the selected area." count))))
-
-(defun k-count-lines-region (beg end)
-  "Counting lines in the selected area."
-  (interactive "r")
-  (message "Counting ... ")
-  (save-excursion
-    (goto-char beg)
-    (end-of-line)
-    (let ((count 1))
-      (while (and (< (point) end))
-        (forward-line)
-        (end-of-line)
-        (setq count (1+ count)))
-      (message
-       "There is %d lines in the selected area." count))))
-
 ;;=============================================================================
 ;; show ascii table
 ;; optained from http://www.chrislott.org/geek/emacs/dotemacs.html
