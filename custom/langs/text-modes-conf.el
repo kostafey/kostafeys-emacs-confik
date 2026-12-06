@@ -102,8 +102,10 @@ Unlike `sgml-font-lock-keywords', it does not set the text inside <b>,
 ;;
 ;; `logview' with its dependencies `datetime' and `extmap', all three
 ;; over ssh on Linux and https on Windows, as `organic-green-theme' in
-;; appearance.el.
-(dolist (pkg '(datetime extmap logview))
+;; appearance.el.  Each comes after what it needs (`datetime' needs
+;; `extmap'): a dependency not declared yet is fetched by its MELPA recipe,
+;; which then clashes with the one declared here.
+(dolist (pkg '(extmap datetime logview))
   (straight-use-package
    `(,pkg :type git :host nil :branch "master"
           :repo ,(format (pcase system-type
