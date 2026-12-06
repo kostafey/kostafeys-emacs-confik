@@ -52,7 +52,6 @@ switching to the previous buffer."
         (kill-buffer (current-buffer))
         (hop-backward))
     (kill-buffer (current-buffer))
-    (previous-buffer)
     (when (eframe-omit-buffer-p)
       (previous-buffer))))
 
