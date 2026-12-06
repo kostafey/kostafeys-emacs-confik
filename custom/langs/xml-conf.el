@@ -58,7 +58,8 @@ by using nxml's indentation rules."
 
 (add-hook 'nxml-mode-hook 'k/nxml-mode-hook)
 
-;; Highlight only closest pair XML tags.
+;; A sexp is a single tag, not a whole element: `k/sgml-skip-tag-forward'
+;; (C-M-<right>) moves over an end tag with `forward-sexp'.
 (setq nxml-sexp-element-flag nil)
 
 (provide 'xml-conf)

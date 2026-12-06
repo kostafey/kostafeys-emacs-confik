@@ -74,24 +74,90 @@
         (cons (hl-tags-sgml-pair (car boundaries))
               (hl-tags-sgml-pair (cdr boundaries)))))))
 
+(defcustom hl-tags-nxml-scan-limit 50000
+  "How far from point, in characters, to look for the tags in `nxml-mode'.
+An element whose tags lie further away is not highlighted: the search
+runs after every command, and its tags would be out of sight anyway."
+  :type 'integer
+  :group 'hl-tags)
+
+(defvar xmltok-start)
+(defvar xmltok-type)
+(declare-function nxml-token-after "nxml-rap")
+
+(defconst hl-tags-nxml-tag-re
+  "<\\(/\\)?[^[:space:]/>]+\\(?:[^\"'>]\\|\"[^\"]*\"\\|'[^']*'\\)*?\\(/\\)?>"
+  "A start, end or empty-element tag.
+Group 1 matches in an end tag, group 2 in an empty element.")
+
+(defun hl-tags-nxml-enclosing-start (pos)
+  "Return (START . END) of the start tag of the element enclosing POS.
+Comments, CDATA sections and processing instructions are skipped."
+  (save-excursion
+    (goto-char pos)
+    (let ((bound (max (point-min) (- pos hl-tags-nxml-scan-limit)))
+          (depth 0)
+          found)
+      (while (and (not found)
+                  (re-search-backward "<\\|-->\\|]]>\\|\\?>" bound t))
+        (cond ((looking-at "-->") (search-backward "<!--" bound 'move))
+              ((looking-at "]]>") (search-backward "<![CDATA[" bound 'move))
+              ((looking-at "\\?>") (search-backward "<?" bound 'move))
+              ((looking-at "<[!?]"))
+              ((looking-at hl-tags-nxml-tag-re)
+               (cond ((match-beginning 1) (setq depth (1+ depth)))
+                     ((match-beginning 2))
+                     ((zerop depth) (setq found (cons (point) (match-end 0))))
+                     (t (setq depth (1- depth)))))))
+      found)))
+
+(defun hl-tags-nxml-matching-end (pos)
+  "Return (START . END) of the end tag of the element whose content starts
+at POS.  Comments, CDATA sections and processing instructions are skipped."
+  (save-excursion
+    (goto-char pos)
+    (let ((bound (min (point-max) (+ pos hl-tags-nxml-scan-limit)))
+          (depth 0)
+          found)
+      (while (and (not found) (search-forward "<" bound t))
+        (backward-char)
+        (cond ((looking-at "<!--") (search-forward "-->" bound 'move))
+              ((looking-at "<!\\[CDATA\\[") (search-forward "]]>" bound 'move))
+              ((looking-at "<[!?]") (search-forward ">" bound 'move))
+              ((looking-at hl-tags-nxml-tag-re)
+               (goto-char (match-end 0))
+               (cond ((match-beginning 2))
+                     ((not (match-beginning 1)) (setq depth (1+ depth)))
+                     ((zerop depth)
+                      (setq found (cons (match-beginning 0) (point))))
+                     (t (setq depth (1- depth)))))
+              (t (forward-char))))
+      found)))
+
 (defun hl-tags-context-nxml-mode ()
+  "The tags of the element at point, as for `hl-tags-context'.
+The nxml tokenizer tells what point is in; the tags around it are then
+found by searching the text, which, unlike `nxml-up-element', costs
+next to nothing however far the element extends."
   (condition-case nil
       (save-excursion
-        (let (start1 end1 start2 end2)
-          (when (looking-at "<") (forward-char))
-          (nxml-up-element 1)
-          (setq end2 (point))
-
-          (nxml-backward-single-balanced-item)
-          (setq start2 (point))
-
-          (nxml-up-element -1)
-          (setq end1 (point))
-
-          (nxml-forward-single-balanced-item)
-          (setq start1 (point))
-
-          (cons (cons start1 end1) (cons start2 end2))))
+        (let* ((end (nxml-token-after))
+               (start xmltok-start))
+          (pcase xmltok-type
+            ('start-tag
+             (cons (cons start end)
+                   (or (hl-tags-nxml-matching-end end) '(1 . 1))))
+            ('end-tag
+             (let ((open (hl-tags-nxml-enclosing-start start)))
+               (and open (cons open (cons start end)))))
+            ('empty-element (cons (cons start end) '(1 . 1)))
+            ((or 'comment 'cdata-section 'processing-instruction 'prolog)
+             nil)
+            (_
+             (let ((open (hl-tags-nxml-enclosing-start (point))))
+               (and open
+                    (cons open (or (hl-tags-nxml-matching-end (cdr open))
+                                   '(1 . 1)))))))))
     (error nil)))
 
 (defun hl-tags-context ()
