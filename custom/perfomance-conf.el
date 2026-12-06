@@ -1,8 +1,10 @@
 ;;; -*- lexical-binding: t -*-
 ;; Set of tips to increase responsibility speed for windows.
 
-;; Disable bidirectional text support
-(setq-default bidi-display-reordering nil)
+;; Left-to-right text only: no guessing of each paragraph's direction from
+;; its text, which slows down redisplay.
+(setq-default bidi-paragraph-direction 'left-to-right)
+(setq bidi-inhibit-bpa t)
 
 (when (eq system-type 'windows-nt)
   ;; garbage collector
