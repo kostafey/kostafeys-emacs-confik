@@ -297,18 +297,6 @@ Trades,Data,USD,AAPL,\"2000-01-01, 09:00:00\",10
 ;; instead of a separate dialog.
 (setq epg-pinentry-mode 'loopback)
 
-;;-------------------------------------------------------------------
-;; graphviz-dot-mode
-;;
-(use-package graphviz-dot-mode
-  :straight '(graphviz-dot-mode :type git :host github
-			                          :repo "ppareit/graphviz-dot-mode"
-                                :branch "master")
-  :config
-  (progn
-    (setq graphviz-dot-indent-width 4)
-    (add-hook 'graphviz-dot-mode-hook 'company-mode)))
-
 (use-package yaml-mode
   :straight '(yaml-mode :type git :host github
 			                          :repo "yoshiki/yaml-mode"
