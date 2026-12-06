@@ -37,17 +37,4 @@
 
 (advice-add 'read-passwd :around #'k/read-passwd-untranslated)
 
-;;====================================================================
-;; Это не распространяется на последовательности клавиш, содержащие
-;; буквы без модификаторов (такие как C-x b), но хоть
-;; что-то. ©YuriKhan `http://www.emacswiki.org/emacs/GnuEmacsRussification'
-;; (loop
-;;   for from across "йцукенгшщзхъфывапролджэячсмитьбюЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖ\ЭЯЧСМИТЬБЮ№"
-;;   for to   across "qwertyuiop[]asdfghjkl;'zxcvbnm,.QWERTYUIOP{}ASDFGHJKL:\"ZXCVBNM<>#"
-;;   do
-;;   (eval `(define-key key-translation-map
-;;            (kbd ,(concat "C-" (string from))) (kbd ,(concat "C-" (string to)))))
-;;   (eval `(define-key key-translation-map
-;;            (kbd ,(concat "M-" (string from))) (kbd ,(concat "M-" (string to))))))
-
 (provide 'basic-switch-language)
