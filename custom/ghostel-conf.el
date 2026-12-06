@@ -129,6 +129,7 @@ forwarding to pick the text up."
          ("M-a"  . ace-jump-mode)
          ("<f1>" . consult-buffer)
          ("<f4>" . k/shell)
+         ("C-M-n" . k/project-find-file)
          ;; Only in semi-char mode: copy mode keeps M-w for
          ;; `ghostel-readonly-copy', which is what it is there for.
          ("M-w"  . get-vc-status)
