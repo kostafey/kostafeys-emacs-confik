@@ -188,14 +188,6 @@ This command is conveniently used together with `kill-rectangle' and `string-rec
       (forward-line) (beginning-of-line) (forward-char colpos)
       (setq i (1+ i)))))
 
-;;=============================================================================
-;;; Stefan Monnier <foo at acm.org>. It is the opposite of fill-paragraph
-;;; Takes a multi-line paragraph and makes it into a single line of text.
-(defun unfill-paragraph ()
-  (interactive)
-  (let ((fill-column (point-max)))
-    (fill-paragraph nil)))
-
 ;=============================================================================
 (fset 'align-by-column-macro
    [?\M-x ?a ?l ?i ?g ?n ?- ?r ?e ?g ?e ?x ?p return ?\\ ?: return])
