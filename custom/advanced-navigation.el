@@ -73,9 +73,7 @@
   ;; It installs windmove advice on load, so load it right away.
   :demand t
   :bind (("C-M-e" . eframe-pop-emacs)
-         ("C-w" . eframe-kill-buffer)
-         ("C-<next>" . eframe-next-buffer)
-         ("C-<prior>" . eframe-previous-buffer)))
+         ("C-w" . eframe-kill-buffer)))
 
 ;;-------------------------------------------------------------------
 ;; notes - switch among the notes in one directory, see solutions/notes.el

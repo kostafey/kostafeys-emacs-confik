@@ -3,42 +3,13 @@
 ;; Helpers for moving between buffers and across frames when Emacs runs
 ;; with several frames (for example one frame per monitor).
 
-(require 'cl-lib)
-
 ;; Optional integration with hopper.el (see `eframe-kill-buffer').
 (defvar hop-arrived-via-hop)
 (declare-function hop-backward "hopper")
 
-(defgroup eframe-nav nil
-  "Buffer and multi-frame navigation helpers."
-  :group 'convenience)
-
-(defcustom eframe-omit-buffers-patterns (list)
-  "List of buffer name patterns to skip.
-Any time `eframe-next-buffer' or `eframe-previous-buffer' is called
-these buffers are skipped."
-  :type '(repeat string)
-  :group 'eframe-nav)
-
 (defun eframe-pop-emacs ()
   (interactive)
   (previous-multiframe-window))
-
-(defun eframe-omit-buffer-p ()
-  (cl-some (lambda (pattern) (cl-search pattern (buffer-name)))
-           eframe-omit-buffers-patterns))
-
-(defun eframe-next-buffer ()
-  (interactive)
-  (next-buffer)
-  (when (eframe-omit-buffer-p)
-    (next-buffer)))
-
-(defun eframe-previous-buffer ()
-  (interactive)
-  (previous-buffer)
-  (when (eframe-omit-buffer-p)
-    (previous-buffer)))
 
 (defun eframe-kill-buffer ()
   "Kill current buffer.
@@ -51,9 +22,7 @@ switching to the previous buffer."
       (progn
         (kill-buffer (current-buffer))
         (hop-backward))
-    (kill-buffer (current-buffer))
-    (when (eframe-omit-buffer-p)
-      (previous-buffer))))
+    (kill-buffer (current-buffer))))
 
 (defun eframe-pop-buffer (mode)
   "Focus or display the most recently used buffer in major mode MODE.

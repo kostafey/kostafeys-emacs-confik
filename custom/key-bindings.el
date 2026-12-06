@@ -46,8 +46,8 @@
 ;; C-M-e       eframe-pop-emacs              advanced-navigation.el
 ;; C-w         eframe-kill-buffer            advanced-navigation.el
 ;; C-S-w       bury-buffer                   basic-keys.el
-;; C-<next>    eframe-next-buffer            advanced-navigation.el
-;; C-<prior>   eframe-previous-buffer        advanced-navigation.el
+;; C-<next>    next-buffer                   basic-keys.el
+;; C-<prior>   previous-buffer               basic-keys.el
 ;; C-x C-c     temporary-persistent-switch-buffer advanced-navigation.el
 ;;
 ;;===================================================================

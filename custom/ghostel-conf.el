@@ -150,8 +150,8 @@ forwarding to pick the text up."
          ("M-<down>"   . windmove-down)
          ;; Use the global `mirror-window' binding instead of typing M-m.
          ("M-m"        . nil)
-         ("C-<prior>"  . eframe-previous-buffer)
-         ("C-<next>"   . eframe-next-buffer)
+         ("C-<prior>"  . previous-buffer)
+         ("C-<next>"   . next-buffer)
          ;; Scrolling with the keys `basic-keys' gives it everywhere else:
          ;; a wheel notch for the program, a line for the buffer -- see
          ;; `k/ghostel-scroll'.
