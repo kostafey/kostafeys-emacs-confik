@@ -30,11 +30,4 @@
 
 (reverse-input-method "cyrillic-jcuken")
 
-(defun k/read-passwd-untranslated (orig-fun &rest args)
-  "Call ORIG-FUN, `read-passwd', with ARGS and no Cyrillic key translation."
-  (let ((local-function-key-map nil))
-    (apply orig-fun args)))
-
-(advice-add 'read-passwd :around #'k/read-passwd-untranslated)
-
 (provide 'basic-switch-language)
