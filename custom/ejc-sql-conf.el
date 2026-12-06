@@ -8,7 +8,6 @@
 (straight-use-package
  '(clomacs :type git :host github
            :repo "clojure-emacs/clomacs" :branch "master"))
-(require 'clomacs)
 
 (pcase system-type
   ('windows-nt
@@ -21,11 +20,8 @@
               :repo "git@github.com:kostafey/ejc-sql.git"
               :branch "master"))))
 
-(require 'ejc-sql)
-;; Require completion frontend (autocomplete, company of corfu via capf).
-;; (require 'ejc-autocomplete)
-;; (require 'ejc-company)
-(require 'ejc-capf)
+;; ejc-sql loads on first use, through its autoloads: `ejc-sql-mode' from
+;; the `sql-mode' and `org-mode' hooks below, or `M-x ejc-connect'.
 
 (setq nrepl-sync-request-timeout 60)
 (setq clomacs-httpd-default-port 8090) ; Use a port other than 8080.
@@ -39,15 +35,6 @@
 (setq ejc-completion-system 'standard)
 (setq ejc-result-table-impl 'ejc-result-mode) ; Set major-mode for results.
 ;; (setq ejc-result-table-impl 'orgtbl-mode)  ; Default major-mode for results.
-
-(defun k/ejc-after-emacs-init-hook ()
-  ;; Setup `company-mode' completion frontend
-  ;; (push 'ejc-company-backend company-backends)
-  ;; In case of `company-mode' is used by default this can be useful:
-  ;; (company-quickhelp-mode)
-  )
-
-(add-hook 'after-init-hook 'k/ejc-after-emacs-init-hook)
 
 (defun k/sql-mode-hook ()
   (ejc-sql-mode t))
@@ -108,32 +95,34 @@ Lacks `C-c C-c' and `C-c C-r', leaving them to `org-mode-map'.")
 
 (add-hook 'ejc-sql-connected-hook 'k/ejc-sql-connected-hook)
 
-(when (require 'ejc-sql nil 'noerror)
-  (eval-after-load "ejc-sql"
-    '(progn
-       (define-key ejc-sql-mode-keymap (kbd "C-S-s-<up>") #'(lambda() (interactive) (ejc-previous-sql t)))
-       (define-key ejc-sql-mode-keymap (kbd "C-S-s-<down>") #'(lambda() (interactive) (ejc-next-sql t)))
-       (define-key ejc-sql-mode-keymap (kbd "C-s-<up>") 'ejc-previous-sql)
-       (define-key ejc-sql-mode-keymap (kbd "C-s-<down>") 'ejc-next-sql)
-       (setq k/ejc-org-mode-keymap (copy-keymap ejc-sql-mode-keymap))
-       (keymap-unset k/ejc-org-mode-keymap "C-c C-c" t)
-       (keymap-unset k/ejc-org-mode-keymap "C-c C-r" t)
-       (global-set-key (kbd "C-x <up>") 'ejc-show-last-result)
-       (global-set-key (kbd "C-x C-s") 'ejc-get-temp-editor-buffer)
-       (global-set-key (kbd "C-M-<next>") (lambda ()
-                                            (interactive)
-                                            (if (equal (buffer-name)
-                                                       ejc-results-buffer-name)
-                                                (ejc-show-next-result))))
-       (global-set-key (kbd "C-M-<prior>") (lambda ()
-                                             (interactive)
-                                             (if (equal (buffer-name)
-                                                        ejc-results-buffer-name)
-                                                 (ejc-show-prev-result)))))))
+(global-set-key (kbd "C-x <up>") 'ejc-show-last-result)
+(global-set-key (kbd "C-x C-s") 'ejc-get-temp-editor-buffer)
 
-;; Load file with actual connections configurations -
-;; `ejc-create-connection' calls.
-(require 'ejc-databases nil 'noerror)
+(with-eval-after-load 'ejc-sql
+  ;; Completion frontend: corfu via capf.
+  (require 'ejc-capf)
+  (define-key ejc-sql-mode-keymap (kbd "C-S-s-<up>")
+              (lambda () (interactive) (ejc-previous-sql t)))
+  (define-key ejc-sql-mode-keymap (kbd "C-S-s-<down>")
+              (lambda () (interactive) (ejc-next-sql t)))
+  (define-key ejc-sql-mode-keymap (kbd "C-s-<up>") 'ejc-previous-sql)
+  (define-key ejc-sql-mode-keymap (kbd "C-s-<down>") 'ejc-next-sql)
+  (setq k/ejc-org-mode-keymap (copy-keymap ejc-sql-mode-keymap))
+  (keymap-unset k/ejc-org-mode-keymap "C-c C-c" t)
+  (keymap-unset k/ejc-org-mode-keymap "C-c C-r" t)
+  (global-set-key (kbd "C-M-<next>") (lambda ()
+                                       (interactive)
+                                       (if (equal (buffer-name)
+                                                  ejc-results-buffer-name)
+                                           (ejc-show-next-result))))
+  (global-set-key (kbd "C-M-<prior>") (lambda ()
+                                        (interactive)
+                                        (if (equal (buffer-name)
+                                                   ejc-results-buffer-name)
+                                            (ejc-show-prev-result))))
+  ;; Load file with actual connections configurations:
+  ;; `ejc-create-connection' calls, and that function is not autoloaded.
+  (require 'ejc-databases nil 'noerror))
 
 (provide 'ejc-sql-conf)
 
