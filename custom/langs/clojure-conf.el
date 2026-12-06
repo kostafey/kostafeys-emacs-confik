@@ -21,15 +21,6 @@
 
 (add-hook 'cider-mode-hook 'eldoc-mode)
 
-;; Stop the error buffer from popping up while working in the REPL buffer
-(setq cider-popup-stacktraces t)
-
-;; Enable error buffer popping also in the REPL
-(setq cider-repl-popup-stacktraces t)
-
-;; Make C-c C-z switch to the *nrepl* buffer in the current window
-(add-to-list 'same-window-buffer-names "*nrepl*")
-
 ;; It will attempt to connect via ssh to remote hosts when unable to connect
 ;; directly.
 (setq nrepl-use-ssh-fallback-for-remote-hosts t)
@@ -69,8 +60,6 @@ deleted buffer\" -- a broken `consult' file preview, for one."
 
 ;; C-M-x, C-c C-c
 ;; `cider-eval-defun-at-point'
-
-(setq cider-default-repl-command "lein")
 
 ;;----------------------------------------------------------------------
 ;; clojure-lsp
