@@ -98,6 +98,20 @@ filename.scala:123
 ;; List of additional markers to signal project roots.
 (setq project-vc-extra-root-markers '(".project"))
 
+;; "find" on Windows is the system FIND, which searches text in files;
+;; `rgrep', `find-dired', `A' and `Q' in Dired and the fallback below
+;; need GNU find.  Git for Windows ships one next to the GNU grep that
+;; `grep-program' already finds.  Those commands put `find-program' into
+;; a shell command unquoted, so the space in "Program Files" would split
+;; it: the short 8.3 name has none.  `w32-short-file-name' is nil where
+;; 8.3 names are turned off, and then nothing changes.
+(when (eq system-type 'windows-nt)
+  (let ((gnu-find "C:/Program Files/Git/usr/bin/find.exe"))
+    (when-let* (((file-executable-p gnu-find))
+                (short (w32-short-file-name gnu-find))
+                ((not (string-search " " short))))
+      (setq find-program short))))
+
 (defvar k/project-rg-program (executable-find "rg")
   "The ripgrep executable `k/project-files-in-directory-rg' lists with.
 Nil to list with `find-program', as `project.el' does by default.")
