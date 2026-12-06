@@ -116,6 +116,13 @@ Unlike `sgml-font-lock-keywords', it does not set the text inside <b>,
 (add-to-list 'auto-mode-alist
              '("\\.log\\(?:\\.[0-9-]+\\)?\\'" . logview-mode))
 
+;; `global-so-long-mode' checks only the buffers whose mode derives from
+;; one in `so-long-target-modes', and `logview-mode' derives from none:
+;; without this, a log with a line over `so-long-threshold' would stay in
+;; `logview-mode'.
+(with-eval-after-load 'so-long
+  (add-to-list 'so-long-target-modes 'logview-mode))
+
 ;; A Logback layout none of the standard submodes describe; unrecognized,
 ;; it is taken for syslog, which matches only the lines holding a colon.
 (setq logview-additional-submodes
