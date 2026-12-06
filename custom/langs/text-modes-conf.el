@@ -61,16 +61,6 @@ Unlike `sgml-font-lock-keywords', it does not set the text inside <b>,
 ;; Used in commands like `html-span'.
 (setq skeleton-end-newline nil)
 
-(define-skeleton html-Red
-  "HTML Red tag."
-  nil
-  "<Red>" _ "</Red>")
-
-(define-skeleton html-Teal
-  "HTML Teal tag."
-  nil
-  "<Teal>" _ "</Teal>")
-
 (define-skeleton html-li
   "HTML li tag."
   nil
