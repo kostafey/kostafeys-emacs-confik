@@ -8,8 +8,7 @@
       '("js2-mode" "rjsx-mode"))
 (use-package rjsx-mode ; <- js2-mode
   :straight '(rjsx-mode :type git :host github
-			                  :repo "felipeochoa/rjsx-mode" :branch "master")
-  :init (require 'rjsx-mode))
+			                  :repo "felipeochoa/rjsx-mode" :branch "master"))
 ;; (use-package js2-mode
 ;;   :straight '(js2-mode :type git :host github
 ;; 			                 :repo "mooz/js2-mode" :branch "master"))
@@ -19,8 +18,7 @@
 			                 :repo "mojochao/npm-mode" :branch "master"))
 (use-package web-mode
   :straight '(web-mode :type git :host github
-			                 :repo "fxbois/web-mode" :branch "master")
-  :init (require 'web-mode))
+			                 :repo "fxbois/web-mode" :branch "master"))
 
 (require 'typescript-mode nil 'noerror)
 

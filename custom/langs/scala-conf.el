@@ -18,10 +18,6 @@
 (require 'cl-lib)
 (require 'functions)
 
-;; Enable defer and ensure by default for use-package
-(setq use-package-always-defer t
-      use-package-always-ensure t)
-
 ;; Enable scala-mode and sbt-mode
 (use-package scala-mode
   :straight '(scala-mode :type git :host github
@@ -47,7 +43,8 @@
 
 (use-package restclient
   :straight '(restclient :type git :host github
-			                   :repo "emacsmirror/restclient" :branch "master"))
+			                   :repo "emacsmirror/restclient" :branch "master")
+  :defer t)
 (add-to-list 'auto-mode-alist '("\\routes$" . restclient-mode))
 
 (use-package sbt-mode
