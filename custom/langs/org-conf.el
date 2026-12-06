@@ -4,7 +4,8 @@
 
 (use-package verb
   :straight '(verb :type git :host github
-			             :repo "federicotdn/verb" :branch "main"))
+			             :repo "federicotdn/verb" :branch "main")
+  :defer t)
 
 (use-package org
   :mode ("\\.org\\'" . org-mode)
@@ -44,7 +45,7 @@
                 ;; without a forced redisplay the overlay is gone unseen.
                 (redisplay t)
                 (verb-kill-all-response-buffers 1)
-                (verb-send-request-on-point-other-window-stay)))
+                (verb-send-request-on-point-display)))
 
             (define-key org-mode-map (kbd "C-c C-c") 'k/org-send-at-point)
             (setq org-hide-leading-stars t)
@@ -55,7 +56,8 @@
                (ruby . t)
                (shell  . t)
                (python . t)
-               (emacs-lisp . t)))))
+               (emacs-lisp . t)
+               (clojure . t)))))
 
 ;; Pasting a screenshot into an Org file saves it next to the file:
 ;; directory/foo.org gets directory/foo/screenshot-N.png and a link to it.
@@ -228,7 +230,6 @@ text is pasted by `cua-paste' with ARG."
 (with-eval-after-load 'org-cycle
   (add-hook 'org-cycle-hook 'k/org-cycle-show-drawers))
 
-(require 'ob-clojure)
 (setq org-babel-clojure-backend 'cider)
 
 (provide 'org-conf)
