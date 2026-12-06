@@ -1,9 +1,12 @@
 ;;; codex-conf.el --- Configure Codex IDE integration -*- lexical-binding: t; -*-
 
-(require 'codex-ide)
+;; codex-ide loads on the first of these commands.
+(autoload 'codex-ide "codex-ide" nil t)
+(autoload 'codex-ide-send-region "codex-ide" nil t)
 
 ;; Organic Green's `organic-green' color, also used for successful tool markers.
-(set-face-attribute 'codex-ide-working nil :foreground "#119011")
+(with-eval-after-load 'codex-ide
+  (set-face-attribute 'codex-ide-working nil :foreground "#119011"))
 
 ;; Preserve the personal names used before the implementation became a package.
 (when (boundp 'k/codex-cli)

@@ -1,6 +1,8 @@
 ;;; pi-conf.el --- Configure Pi IDE integration -*- lexical-binding: t; -*-
 
-(require 'pi-ide)
+;; pi-ide loads on the first of these commands.
+(autoload 'pi-ide "pi-ide" nil t)
+(autoload 'pi-ide-send-region "pi-ide" nil t)
 
 (global-set-key (kbd "C-M-a p") #'pi-ide)
 (global-set-key (kbd "C-M-a P") #'pi-ide-send-region)
