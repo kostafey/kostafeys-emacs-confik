@@ -7,13 +7,16 @@
 
 (setq native-comp-jit-compilation-deny-list
       '("js2-mode" "rjsx-mode"))
+;; js2-mode comes as a dependency of rjsx-mode.  A recipe of its own goes
+;; before rjsx-mode, otherwise straight warns of two different recipes.
+;; (use-package js2-mode
+;;   :straight '(js2-mode :type git :host github
+;; 			                 :repo "mooz/js2-mode" :branch "master")
+;;   :defer t)
 (use-package rjsx-mode ; <- js2-mode
   :straight '(rjsx-mode :type git :host github
 			                  :repo "felipeochoa/rjsx-mode" :branch "master")
   :defer t)
-;; (use-package js2-mode
-;;   :straight '(js2-mode :type git :host github
-;; 			                 :repo "mooz/js2-mode" :branch "master"))
 
 (use-package npm-mode
   :straight '(npm-mode :type git :host github
