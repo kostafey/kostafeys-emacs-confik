@@ -362,7 +362,7 @@
 (global-set-key (kbd "C-o")   ; the plain prompt for file path
                 #'(lambda () (interactive)
                     (find-file (read-from-minibuffer "Enter file path: "))))
-(global-set-key (kbd "C-x C-r") 'sudo-edit)
+(global-set-key (kbd "C-x C-r") 'tramp-revert-buffer-with-sudo)
 (global-set-key (kbd "C-x b") 'switch-to-buffer)
 
 ;; ibuffer - list of all buffers

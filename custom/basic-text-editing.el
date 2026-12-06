@@ -326,27 +326,6 @@ Toggles between: “all lower”, “Init Caps”, “ALL CAPS”."
     (print (car list))
     (setq list (cdr list))))
 
-(defun sudo-edit (&optional arg)
-  "Edit currently visited file as root.
-
-With a prefix ARG prompt for a file to visit.
-Will also prompt for a file to visit if current
-buffer is not visiting a file."
-  (interactive "P")
-  (if (or arg (not buffer-file-name))
-      (find-file (concat "/sudo:root@localhost:"
-                         (read-file-name "Find file(as root): ")))
-    (find-alternate-file (concat "/sudo:root@localhost:" buffer-file-name))))
-
-(defun k/find-file-sudo (&rest _)
-  "Reopen the file just visited as root if necessary, after `find-file'.
-A directory opens in Dired, whose buffer visits no file: leave it alone."
-  (when (and buffer-file-name
-             (not (file-writable-p buffer-file-name)))
-    (find-alternate-file (concat "/sudo:root@localhost:" buffer-file-name))))
-
-(advice-add 'find-file :after #'k/find-file-sudo)
-
 (defun json-format ()
   "Pretty print json string."
   (interactive)
