@@ -5,7 +5,10 @@
 ;; ©juri_jurta, hakubo `http://ru-emacs.livejournal.com/82428.html'
 
 (defun reverse-input-method (input-method)
-  "Build the reverse mapping of single letters from INPUT-METHOD."
+  "Build the reverse mapping of single letters from INPUT-METHOD.
+The mapping goes to `function-key-map', which every terminal's
+`local-function-key-map' inherits from, so it applies to `emacsclient -t'
+frames too."
   (interactive
    (list (read-input-method-name "Use input method (default current): ")))
   (if (and input-method (symbolp input-method))
@@ -15,14 +18,13 @@
     (when input-method
       (activate-input-method input-method))
     (when (and current-input-method quail-keyboard-layout)
-      (setq normal-local-function-key-map (copy-keymap local-function-key-map))
       (dolist (map (cdr (quail-map)))
         (let* ((to (car map))
                (from (quail-get-translation
                       (cadr map) (char-to-string to) 1)))
           (when (and (characterp from) (characterp to))
             (dolist (mod modifiers)
-              (define-key local-function-key-map
+              (define-key function-key-map
                 (vector (append mod (list from)))
                 (vector (append mod (list to)))))))))
     (when input-method
