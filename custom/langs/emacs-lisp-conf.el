@@ -1,12 +1,5 @@
 ;;; -*- lexical-binding: t -*-
 ;;=============================================================================
-;; Byte-compilation
-;;
-(setq max-specpdl-size 100000) ;for byte-compile
-(setq max-lisp-eval-depth 500000)
-;; cd ~/.emacs.d; emacs --batch -f batch-byte-compile **/*.el
-
-;;=============================================================================
 ;; Indentation
 ;;
 (defvar calculate-lisp-indent-last-sexp)
