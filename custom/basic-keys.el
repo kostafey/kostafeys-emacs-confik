@@ -311,8 +311,8 @@
 
 ;;-------------------------------------------------------------------
 ;; Word operations
-(global-set-key (kbd "M-t") 'words-transpose)
-(global-set-key (kbd "M-y") #'(lambda() (interactive) (transpose-words -1)))
+(global-set-key (kbd "M-t") 'transpose-words)
+(global-set-key (kbd "M-T") #'(lambda() (interactive) (transpose-words -1)))
 
 ;;-------------------------------------------------------------------
 ;; Rectangle operations
