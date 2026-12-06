@@ -136,7 +136,8 @@
 (defun k/markdown-yank-quote ()
   "Insert the last kill as a Markdown quote, filled to `fill-column'.
 The lines of the kill are joined into one paragraph, each line of
-the result starts with \"> \"."
+the result starts with \"> \".  A blank line follows the quote, and
+point is left after it."
   (interactive "*")
   (let ((text (string-trim (current-kill 0)))
         (column fill-column))
@@ -146,6 +147,7 @@ the result starts with \"> \"."
        (setq fill-column column)
        (insert "> " (replace-regexp-in-string "[ \t]*\n[ \t]*" " " text))
        (fill-paragraph)
+       (insert "\n\n")
        (buffer-string)))))
 
 (global-set-key (kbd "C-c q") 'k/markdown-yank-quote)
