@@ -106,6 +106,10 @@
 ;; (setq redisplay-dont-pause nil)
 
 (show-paren-mode 1)              ;; Visualize of matching parens
+;; A file with a line longer than `so-long-threshold' opens in `so-long-mode'
+;; instead of its own.  `so-long-mode' is much more lightweight.
+;; `M-x so-long-revert' brings the file's own mode back.
+(global-so-long-mode 1)
 (setq inhibit-startup-message t) ;; Do not show startup message
 (fset 'yes-or-no-p 'y-or-n-p)    ;; Ask user a "y or n" question
 (setq default-tab-width 2)       ;; Number of spaces in the tab
