@@ -98,10 +98,30 @@ Unlike `sgml-font-lock-keywords', it does not set the text inside <b>,
                   :test #'equal)))
 
 ;;-------------------------------------------------------------------
-;; log4j-mode
-(autoload 'log4j-mode "log4j-mode" "Major mode for viewing log files." t)
-(add-to-list 'auto-mode-alist '("\\.log\\'" . log4j-mode))
-(add-hook 'log4j-mode-hook (lambda () (toggle-truncate-lines nil)))
+;; Log files
+;;
+;; `logview' with its dependencies `datetime' and `extmap', all three
+;; over ssh on Linux and https on Windows, as `organic-green-theme' in
+;; appearance.el.
+(dolist (pkg '(datetime extmap logview))
+  (straight-use-package
+   `(,pkg :type git :host nil :branch "master"
+          :repo ,(format (pcase system-type
+                           ('windows-nt "https://github.com/doublep/%s.git")
+                           (_ "git@github.com:doublep/%s.git"))
+                         pkg))))
+
+;; *.log and rotated *.log.N files.  The package's autoloads append the
+;; same entry, which leaves *.log.1 to *.log.9 to `nroff-mode'.
+(add-to-list 'auto-mode-alist
+             '("\\.log\\(?:\\.[0-9-]+\\)?\\'" . logview-mode))
+
+;; A Logback layout none of the standard submodes describe; unrecognized,
+;; it is taken for syslog, which matches only the lines holding a colon.
+(setq logview-additional-submodes
+      '(("SLF4J, level first"
+         (format . "TIMESTAMP [LEVEL] from NAME in THREAD -")
+         (levels . "SLF4J"))))
 
 ;;-------------------------------------------------------------------
 ;; SQL, PL/SQL
