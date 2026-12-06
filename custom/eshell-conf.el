@@ -108,13 +108,13 @@ A detached HEAD shows as its abbreviated commit.  An unborn branch, which
   (eshell/cd ".."))
 
 (defun k/eshell-handle-cd-args (args)
-  "If `cd' argument is filepath, use it's directory path."
-  (list (let ((path (car args)))
-          (if (file-directory-p path)
-              path
-            (if (file-exists-p path)
-                (file-name-directory path)
-              path)))))
+  "Make `cd FILE' go to the directory of FILE."
+  (let ((path (car args)))
+    (if (and (stringp path)
+             (file-exists-p path)
+             (not (file-directory-p path)))
+        (cons (file-name-directory (expand-file-name path)) (cdr args))
+      args)))
 
 (advice-add 'eshell/cd :filter-args #'k/eshell-handle-cd-args)
 
