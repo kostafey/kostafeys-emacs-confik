@@ -7,14 +7,6 @@
 (setq bidi-inhibit-bpa t)
 
 (when (eq system-type 'windows-nt)
-  ;; garbage collector
-  (setq gc-cons-threshold (* 511 1024 1024))
-  (setq gc-cons-percentage 0.5)
-  (run-with-idle-timer 10 t #'garbage-collect)
-
-  ;; autocompletion
-  (setq ac-delay 0.5)
-
   (if (>= emacs-major-version 25)
       (remove-hook 'find-file-hooks 'vc-refresh-state)
     (remove-hook 'find-file-hooks 'vc-find-file-hook))

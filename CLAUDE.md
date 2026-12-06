@@ -9,9 +9,11 @@ This is a personal GNU Emacs configuration (`~/.emacs.d`), maintained since
 
 ## Layout & load model
 
-`init.el` is the entry point. It runs `(server-start)`, extends `load-path`
-with the source directories, then `require`s each config module **in a
-deliberate, dependency-ordered sequence**. Order matters:
+`early-init.el` runs first, before the first frame; it holds only the
+garbage collection settings. `init.el` is the entry point. It runs
+`(server-start)`, extends `load-path` with the source directories, then
+`require`s each config module **in a deliberate, dependency-ordered
+sequence**. Order matters:
 
 1. `basic-*` modules first — these have **no third-party dependencies**.
 2. `straight-conf` (bootstraps the package manager), then dependent modules.
