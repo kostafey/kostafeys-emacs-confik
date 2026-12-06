@@ -116,11 +116,6 @@
 (setq-default tab-width 2)
 (setq-default indent-tabs-mode nil)
 
-(tool-bar-mode -1)
-(menu-bar-mode -1)
-(scroll-bar-mode -1)
-;; (set-scroll-bar-mode 'right) ; replace 'right with 'left to place it to the left
-
 (setq query-replace-highlight t)
 
 ;;-------------------------------------------------------------------
@@ -150,12 +145,6 @@
                          (if (frame-parameter nil 'fullscreen)
                              nil
                            'fullboth))))
-
-;; start the initial frame maximized
-(add-to-list 'initial-frame-alist '(fullscreen . maximized))
-
-;; start every frame maximized
-(add-to-list 'default-frame-alist '(fullscreen . maximized))
 
 ;;-------------------------------------------------------------------
 ;; Fringes

@@ -10,3 +10,12 @@
           (lambda ()
             (setq gc-cons-threshold (* 64 1024 1024))
             (run-with-idle-timer 10 t #'garbage-collect)))
+
+;; Frames: no menu bar, tool bar or scroll bars, maximized.  Set here,
+;; before the first frame exists, so it is made that way rather than
+;; rebuilt while init.el runs.  The modes and `default-frame-alist' also
+;; cover later frames, `emacsclient -t' ones included.
+(menu-bar-mode -1)
+(tool-bar-mode -1)
+(scroll-bar-mode -1)
+(push '(fullscreen . maximized) default-frame-alist)

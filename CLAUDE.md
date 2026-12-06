@@ -10,7 +10,7 @@ This is a personal GNU Emacs configuration (`~/.emacs.d`), maintained since
 ## Layout & load model
 
 `early-init.el` runs first, before the first frame; it holds only the
-garbage collection settings. `init.el` is the entry point. It runs
+garbage collection and frame settings. `init.el` is the entry point. It runs
 `(server-start)`, extends `load-path` with the source directories, then
 `require`s each config module **in a deliberate, dependency-ordered
 sequence**. Order matters:
