@@ -187,23 +187,42 @@ block, return (BEG . END) of the block content without the fence lines."
 
 (defvar k/sgml-tags (list "<" ">"))
 
+(defconst k/sgml-attribute-name-re "[_[:alpha:]][-_.:[:alnum:]]*="
+  "An attribute name with its `='.")
+
+(defconst k/sgml-quoted-re "\"[^\"]*\"\\|'[^']*'"
+  "A quoted attribute value.")
+
 (defun k/sgml-skip-tag-forward (&optional select)
+  "Move over the element, attribute or sexp after point.
+At a tag, over the whole element to its closing tag; at an attribute
+or a quoted value, over all of it."
   (interactive)
   (if select
       (k/select)
     (k/deselect))
-  (if (member (string (following-char)) k/sgml-tags)
-      (sgml-skip-tag-forward 1)
-    (sgml-forward-sexp 1)))
+  (cond ((member (string (following-char)) k/sgml-tags)
+         (sgml-skip-tag-forward 1))
+        ((looking-at (concat "\\(?:" k/sgml-attribute-name-re "\\)?"
+                             "\\(?:" k/sgml-quoted-re "\\)"))
+         (goto-char (match-end 0)))
+        (t (sgml-forward-sexp 1))))
 
 (defun k/sgml-skip-tag-backward (&optional select)
+  "Move back over the element, attribute or sexp before point.
+The reverse of `k/sgml-skip-tag-forward'."
   (interactive)
   (if select
       (k/select)
     (k/deselect))
-  (if (member (string (preceding-char)) k/sgml-tags)
-      (sgml-skip-tag-backward 1)
-    (sgml-forward-sexp -1)))
+  (cond ((member (string (preceding-char)) k/sgml-tags)
+         (sgml-skip-tag-backward 1))
+        ((looking-back k/sgml-quoted-re (line-beginning-position))
+         (goto-char (match-beginning 0))
+         (when (looking-back k/sgml-attribute-name-re
+                             (line-beginning-position) t)
+           (goto-char (match-beginning 0))))
+        (t (sgml-forward-sexp -1))))
 
 (defun k/sgml-skip-tag-forward-select ()
   (interactive)
