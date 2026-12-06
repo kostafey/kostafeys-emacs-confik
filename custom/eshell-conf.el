@@ -119,20 +119,19 @@ A detached HEAD shows as its abbreviated commit.  An unborn branch, which
 (advice-add 'eshell/cd :filter-args #'k/eshell-handle-cd-args)
 
 (defun k/eshell-parse-backslash ()
-  "Replace a single backslash (\\) character with slash (/).
-Handle space before backslash ( \\) for multiline commands case."
-  (when (eq (char-after) ?\\)
-    (when (eshell-looking-at-backslash-return (point))
-      (if (equal " " (string (char-before)))
-	      (throw 'eshell-incomplete ?\\)
-        ""))
+  "Read a backslash as a slash, so that a pasted Windows path works.
+A backslash at the end of a line still continues the command there."
+  (when (and (eq (char-after) ?\\)
+             (not (memq (char-after (1+ (point))) '(?\n nil))))
     (forward-char 1)
     "/"))
 
 (defun k/eshell-load-hook ()
   (add-hook 'eshell-parse-argument-hook 'k/eshell-parse-backslash))
 
-(add-hook 'eshell-prompt-load-hook 'k/eshell-load-hook)
+;; On MS Windows only: elsewhere a backslash escapes the next character.
+(when (eq system-type 'windows-nt)
+  (add-hook 'eshell-prompt-load-hook 'k/eshell-load-hook))
 
 ;;------------------------------------------------------------
 ;; git output in color
