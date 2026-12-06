@@ -2,7 +2,8 @@
 
 (use-package skewer-mode
   :straight '(skewer-mode :type git :host github
-			                    :repo "skeeto/skewer-mode" :branch "master"))
+			                    :repo "skeeto/skewer-mode" :branch "master")
+  :defer t)
 
 (setq native-comp-jit-compilation-deny-list
       '("js2-mode" "rjsx-mode"))
@@ -79,7 +80,7 @@ waiting browser and pretty print the result in a separate buffer."
       (skewer-eval string #'k/skewer-post-pprint :verbose t)
       (display-buffer (get-buffer-create k/skewer-result-buffer)))))
 
-(when (require 'skewer-mode nil 'noerror)
+(with-eval-after-load 'skewer-mode
   (define-key skewer-mode-map
     (kbd "C-c C-p") 'k/skewer-pprint-eval-last-expression))
 
