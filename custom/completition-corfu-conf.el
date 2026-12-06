@@ -1,10 +1,23 @@
 ;;; completition-corfu-conf.el -- COmpletion in Region FUnction configuration  -*- lexical-binding: t -*-
 
+;; fzf scoring as a C dynamic module.  The repository ships prebuilt modules
+;; under bin/, Windows x86-64 included, so compilation is not necessary;
+;; `fussy' loads it on first use, see `fzf-native-ensure-loaded'.
+(use-package fzf-native
+  :straight '(fzf-native :type git :host github
+			                   :repo "dangduc/fzf-native" :branch "main"
+			                   :files (:defaults "bin"))
+  :defer t)
+
 (use-package fussy
   :straight '(fussy :type git :host github
 			              :repo "jojojames/fussy" :branch "main")
   :config
-  (fussy-setup))
+  ;; Filter and score with `fzf-native' rather than the Lisp `flx', which
+  ;; slows down `project-find-file' in large projects when a short query
+  ;; matches many file names.  This also replaces `fussy-filter-flex',
+  ;; whose regexp backtracks badly as the input grows longer.
+  (fussy-setup-fzf))
 
 (use-package corfu
   :straight '(corfu :type git :host github
