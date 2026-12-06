@@ -9,19 +9,23 @@
       '("js2-mode" "rjsx-mode"))
 (use-package rjsx-mode ; <- js2-mode
   :straight '(rjsx-mode :type git :host github
-			                  :repo "felipeochoa/rjsx-mode" :branch "master"))
+			                  :repo "felipeochoa/rjsx-mode" :branch "master")
+  :defer t)
 ;; (use-package js2-mode
 ;;   :straight '(js2-mode :type git :host github
 ;; 			                 :repo "mooz/js2-mode" :branch "master"))
 
 (use-package npm-mode
   :straight '(npm-mode :type git :host github
-			                 :repo "mojochao/npm-mode" :branch "master"))
+			                 :repo "mojochao/npm-mode" :branch "master")
+  ;; `js-base-mode' covers js, js-ts, js2 and rjsx modes.
+  :hook ((js-base-mode js-json-mode json-ts-mode
+          typescript-ts-base-mode web-mode)
+         . npm-mode))
 (use-package web-mode
   :straight '(web-mode :type git :host github
-			                 :repo "fxbois/web-mode" :branch "master"))
-
-(require 'typescript-mode nil 'noerror)
+			                 :repo "fxbois/web-mode" :branch "master")
+  :defer t)
 
 ;;------------------------------------------------------------
 ;; skewer-mode
@@ -87,29 +91,24 @@ waiting browser and pretty print the result in a separate buffer."
 ;;------------------------------------------------------------
 ;; npm-mode
 ;;
-(when (require 'npm-mode nil 'noerror)
-  (npm-global-mode)
+(defconst k/npm "npm")
 
-  (defconst k/npm "npm")
+(defun k/npm-mode-build ()
+  (interactive)
+  (require 'npm-mode)
+  (npm-mode--exec-process
+   (format "%s run build --prefer-offline --no-audit" k/npm)))
 
-  (defun k/npm-mode-build ()
-    (interactive)
-    (npm-mode--exec-process
-     (format "%s run build --prefer-offline --no-audit" k/npm)))
-
-  (let ((mode-maps (list js-mode-map js2-mode-map js-json-mode-map
-                         js-jsx-mode-map web-mode-map)))
-    (when (boundp 'typescript-mode-map)
-      (add-to-list mode-maps typescript-mode-map))
-    (mapcar
-     (lambda (mm)
-       (define-key mm
-         (kbd "C-c C-c") 'k/npm-mode-build))
-     mode-maps))
-
-  ;; `json-ts-mode' stands in for `js-json-mode', see tree-sitter-conf.el.
-  (with-eval-after-load 'json-ts-mode
-    (define-key json-ts-mode-map (kbd "C-c C-c") 'k/npm-mode-build)))
+(with-eval-after-load 'js
+  (dolist (map (list js-mode-map js-json-mode-map js-jsx-mode-map))
+    (define-key map (kbd "C-c C-c") 'k/npm-mode-build)))
+(with-eval-after-load 'js2-mode
+  (define-key js2-mode-map (kbd "C-c C-c") 'k/npm-mode-build))
+(with-eval-after-load 'web-mode
+  (define-key web-mode-map (kbd "C-c C-c") 'k/npm-mode-build))
+;; `json-ts-mode' stands in for `js-json-mode', see tree-sitter-conf.el.
+(with-eval-after-load 'json-ts-mode
+  (define-key json-ts-mode-map (kbd "C-c C-c") 'k/npm-mode-build))
 
 ;;------------------------------------------------------------
 ;; Customize js-comint.el for `rhino' and `node.js'
@@ -144,7 +143,6 @@ waiting browser and pretty print the result in a separate buffer."
 ;; M-x `web-beautify-js'
 
 (add-hook 'js-mode-hook #'(lambda () (setq js2-basic-offset 2)))
-(add-hook 'rjsx-mode #'(lambda () (setq js2-basic-offset 2)))
 
 ;;------------------------------------------------------------
 ;; JavaScript IDE
@@ -228,11 +226,12 @@ whose bin directory is on PATH."
         (k/sexp-backward select))
     (k/sexp-backward select)))
 
-(define-key rjsx-mode-map (kbd "C-M-<right>") 'k/rjsx-forward)
-(define-key rjsx-mode-map (kbd "C-M-<left>") 'k/rjsx-backward)
-(define-key rjsx-mode-map (kbd "C-S-M-<right>")
-  #'(lambda () (interactive) (k/rjsx-forward t)))
-(define-key rjsx-mode-map (kbd "C-S-M-<left>")
-  #'(lambda () (interactive) (k/rjsx-backward t)))
+(with-eval-after-load 'rjsx-mode
+  (define-key rjsx-mode-map (kbd "C-M-<right>") 'k/rjsx-forward)
+  (define-key rjsx-mode-map (kbd "C-M-<left>") 'k/rjsx-backward)
+  (define-key rjsx-mode-map (kbd "C-S-M-<right>")
+    #'(lambda () (interactive) (k/rjsx-forward t)))
+  (define-key rjsx-mode-map (kbd "C-S-M-<left>")
+    #'(lambda () (interactive) (k/rjsx-backward t))))
 
 (provide 'js-conf)
