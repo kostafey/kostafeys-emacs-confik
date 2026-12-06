@@ -17,13 +17,41 @@
 (require 'htmlize)
 (setq htmlize-output-type (quote css))
 
+;;-------------------------------------------------------------------
+;; XML and HTML
+;;
+;; XML opens in `nxml-mode', HTML in `mhtml-mode', as Emacs has them;
+;; `web-mode' (js-conf.el) is kept for templates.
+
 ; This will complete the appropriate close tag after you type </
 (setq nxml-slash-auto-complete-flag t)
-(add-hook 'html-mode-hook #'(lambda nil (setq sgml-xml-mode t)))
-(add-hook 'nxml-mode-hook
-          (lambda () (rng-validate-mode 0) )
-          t)
-(fset 'html-mode 'nxml-mode)
+;; No RELAX NG validation: it parses the schema on open and then
+;; revalidates the buffer whenever Emacs is idle.
+(setq rng-nxml-auto-validate-flag nil)
+
+(defconst k/sgml-font-lock-keywords
+  (let ((name "[_[:alpha:]][-_.:[:alnum:]]*"))
+    `(;; <!DOCTYPE ...> and <?...?>; comments are fontified by syntax first.
+      ("<[!?][^>]*>" 0 'nxml-prolog-keyword)
+      (,(concat "\\(</?\\)\\(" name "\\)")
+       (1 'nxml-tag-delimiter)
+       (2 'nxml-element-local-name))
+      ("/?>" 0 'nxml-tag-delimiter)
+      (,(concat "\\(?:^\\|[ \t]\\)\\(" name "\\)=[\"']")
+       1 'nxml-attribute-local-name)
+      ("&#?[[:alnum:]]+;" 0 'nxml-entity-ref-name)))
+  "Markup highlighting for `sgml-mode' and the HTML modes derived from it.
+The faces are those of `nxml-mode', so that XML and HTML look alike.
+Unlike `sgml-font-lock-keywords', it does not set the text inside <b>,
+<h1>, <a> and the like in bold, italic or underline.")
+
+(defun k/sgml-markup-faces ()
+  "Highlight markup with `k/sgml-font-lock-keywords'."
+  (require 'nxml-mode)                  ; for its faces
+  (setq-local font-lock-defaults
+              (cons 'k/sgml-font-lock-keywords (cdr font-lock-defaults))))
+
+(add-hook 'sgml-mode-hook #'k/sgml-markup-faces)
 
 (require 'hl-tags-mode)
 (add-hook 'sgml-mode-hook (lambda () (hl-tags-mode 1)))

@@ -103,14 +103,6 @@
 ;; Check: (treesit-language-available-p 'scala)
 ;; All TC modes: C-h a -ts-mode$
 
-(when (eq system-type 'gnu/linux)
-
-  (straight-use-package
-   '(html-ts-mode :type git :host github
-                  :repo "mickeynp/html-ts-mode" :branch "master"))
-
-  (add-to-list 'auto-mode-alist '("\\.xml$" . html-ts-mode)))
-
 ;; Java and Python: `java-ts-mode' and `python-ts-mode' come with Emacs,
 ;; which pins the grammar recipe they are written for (so the list above
 ;; leaves these languages out) and offers to install it when the mode is
