@@ -99,12 +99,6 @@
     (run-with-timer (or timeout 0.2) nil 'delete-overlay overlay)))
 
 ;;-------------------------------------------------------------------
-;; Non-nil means no need to redraw entire frame after suspending.
-(setq no-redraw-on-reenter nil)
-;; t means update isn't paused when input is detected.
-;; Nil means display update is paused when input is detected.
-;; (setq redisplay-dont-pause nil)
-
 (show-paren-mode 1)              ;; Visualize of matching parens
 ;; A file with a line longer than `so-long-threshold' opens in `so-long-mode'
 ;; instead of its own.  `so-long-mode' is much more lightweight.
@@ -112,11 +106,9 @@
 (global-so-long-mode 1)
 (setq inhibit-startup-message t) ;; Do not show startup message
 (setq use-short-answers t)       ;; Answer "yes or no" questions with y or n
-(setq default-tab-width 2)       ;; Number of spaces in the tab
-(setq-default tab-width 2)
+(setq-default tab-width 2)       ;; Number of spaces in the tab
 (setq-default indent-tabs-mode nil)
 
-(setq query-replace-highlight t)
 
 ;;-------------------------------------------------------------------
 ;; Full screen toggle using command+[RET]
@@ -151,7 +143,6 @@
 ;;
 (fringe-mode '(8 . 8)) ; Show fields
 (setq-default indicate-buffer-boundaries '((bottom . left)))
-(setq-default indicate-empty-lines nil)
 
 ;;-------------------------------------------------------------------
 ;; fill-column-indicator

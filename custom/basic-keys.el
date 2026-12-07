@@ -31,9 +31,6 @@
 (with-eval-after-load 'delsel
   (set-face-attribute 'delete-selection-replacement nil :inherit 'unspecified))
 
-;; Region selection:
-(setq transient-mark-mode t)
-
 ;; C-SPC completes; the mark is set with C-@ or by shift-selection.
 (global-set-key (kbd "C-SPC") 'completion-at-point)
 

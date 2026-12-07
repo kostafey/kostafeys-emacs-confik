@@ -181,7 +181,6 @@ text is pasted by `cua-paste' with ARG."
         (view-mode 1)))
     (display-buffer buffer '(nil (inhibit-same-window . t)))))
 
-(setq org-fontify-quote-and-verse-blocks nil)
 
 ;; Fontify markdown-style `code` with `org-property-value' face.
 (defun k/org-match-backtick-code (last)

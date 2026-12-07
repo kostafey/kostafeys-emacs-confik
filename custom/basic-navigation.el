@@ -168,14 +168,9 @@ block, return (BEG . END) of the block content without the fence lines."
 ;; Point keeps its screen position if the scroll command moved it
 ;; vertically out of the window, e.g. when scrolling by full screens.
 (setq scroll-preserve-screen-position t)
-;; Trigger automatic scrolling whenever point gets within this many lines
-;; of the top or bottom of the window.
-(setq scroll-margin 0)
 
 ;; mouse
-(setq mouse-wheel-mode t)
 (setq mouse-wheel-progressive-speed nil)
-(setq mouse-drag-copy-region nil)
 
 (defun smooth-scroll (increment)
   (scroll-up increment) (sit-for 0.05)
