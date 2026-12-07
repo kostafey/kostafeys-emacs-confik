@@ -30,6 +30,34 @@
             (setq tags-file-name nil
                   tags-table-list nil)))
 
+;; Every night at 01:00 kill the buffers no window has shown for a week.
+;; Buffers with unsaved changes, a live process or a window are kept, and
+;; so are *scratch* and *Messages*.  The age survives restarts: desktop
+;; saves `buffer-display-time'.
+(defun k/clean-buffer-list ()
+  "Run `clean-buffer-list', logging one line about the buffers it killed.
+`clean-buffer-list' itself logs a line about every buffer it looks at."
+  (interactive)
+  (let ((names (mapcar (lambda (buffer) (cons buffer (buffer-name buffer)))
+                       (buffer-list))))
+    (let ((inhibit-message t)
+          (message-log-max nil))
+      (clean-buffer-list))
+    (let ((killed (delq nil (mapcar (lambda (entry)
+                                      (unless (buffer-live-p (car entry))
+                                        (cdr entry)))
+                                    names))))
+      (message "[%s] clean-buffer-list: %s"
+               (format-time-string "%F %R")
+               (if killed
+                   (format "killed %d: %s" (length killed)
+                           (string-join killed ", "))
+                 "nothing to kill")))))
+
+(setq clean-buffer-list-delay-general 7)
+(setq midnight-hook '(k/clean-buffer-list))
+(midnight-mode 1)
+
 ;;-------------------------------------------------------------------
 ;; Put autosave files (ie #foo#) and backup files (ie foo~) in /tmp/.
 (setq auto-save-file-name-transforms `((".*" ,temporary-file-directory t)))
