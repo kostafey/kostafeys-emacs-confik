@@ -233,34 +233,8 @@ The reverse of `k/sgml-skip-tag-forward'."
   (k/sgml-skip-tag-backward t))
 
 ;;===================================================================
-;; Rotate windows if more than 2 of them
+;; Mirror the selected window into the other one
 ;;
-(defun swap-buffers (w1 w2)
-  (let ((b1 (window-buffer w1))
-        (b2 (window-buffer w2))
-        (s1 (window-start w1))
-        (s2 (window-start w2)))
-    (set-window-buffer w1 b2)
-    (set-window-buffer w2 b1)
-    (set-window-start w1 s2)
-    (set-window-start w2 s1)))
-
-(defun swap-windows ()
-  "If you have 2 windows or 2 frames, it swaps them.
-Hidden frames and child frames, such as corfu's popup, do not count."
-  (interactive)
-  (let ((frames (seq-remove #'frame-parent (visible-frame-list))))
-    (cond ((= (count-windows) 2)
-           (let* ((w1 (car (window-list)))
-                  (w2 (cadr (window-list))))
-             (swap-buffers w1 w2)))
-          ((= (length frames) 2)
-           (let* ((w1 (car (window-list (car frames))))
-                  (w2 (car (window-list (cadr frames)))))
-             (swap-buffers w1 w2)))
-          (t
-           (message "You need exactly 2 windows or frames to do this.")))))
-
 (defun mirror-window ()
   "Show the same buffer in the second window as in the active window."
   (interactive)

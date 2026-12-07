@@ -234,8 +234,8 @@
 ;;===================================================================
 ;; Windows navigation
 ;;
-(global-set-key [M-f2] 'swap-windows)
-(global-set-key (kbd "C-u") 'swap-windows)
+(global-set-key (kbd "M-<f2>") 'window-swap-states)
+(global-set-key (kbd "C-u") 'window-swap-states)
 
 (global-unset-key (kbd "M-m"))
 (global-set-key (kbd "M-m") 'mirror-window)

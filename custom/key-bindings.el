@@ -89,6 +89,8 @@
 ;;
 ;; M-k f       make-frame                    basic-keys.el
 ;; M-m         mirror-window                 basic-keys.el
+;; C-u         window-swap-states            basic-keys.el
+;; M-<f2>      window-swap-states            basic-keys.el
 ;; M-<left>    meta-left                     basic-keys.el
 ;; M-<right>   meta-right                    basic-keys.el
 ;; s-<left>    shrink-window-horizontally    basic-keys.el
