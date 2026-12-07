@@ -5,11 +5,6 @@
 (recentf-mode 1)
 (setq recentf-max-saved-items 300)
 
-(defun choose-from-recentf ()
-  "Use ido to select a recently opened file from the `recentf-list'"
-  (interactive)
-  (find-file (completing-read "Open file: " recentf-list nil t)))
-
 ;;-------------------------------------------------------------------
 ;; session
 ;; Save session before exit

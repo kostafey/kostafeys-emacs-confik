@@ -358,7 +358,7 @@
 ;;
 (global-set-key (kbd "C-x C-f") 'find-file)
 (global-set-key (kbd "C-x f") 'find-file)
-(global-set-key (kbd "C-c f") 'choose-from-recentf)
+(global-set-key (kbd "C-c f") 'recentf-open)
 (global-set-key (kbd "C-o")   ; the plain prompt for file path
                 #'(lambda () (interactive)
                     (find-file (read-from-minibuffer "Enter file path: "))))
