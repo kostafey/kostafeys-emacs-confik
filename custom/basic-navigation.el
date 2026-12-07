@@ -172,10 +172,6 @@ block, return (BEG . END) of the block content without the fence lines."
 ;; mouse
 (setq mouse-wheel-progressive-speed nil)
 
-(defun smooth-scroll (increment)
-  (scroll-up increment) (sit-for 0.05)
-  (scroll-up increment))
-
 ;;-------------------------------------------------------------------
 ;; sgml-mode
 (require 'sgml-mode nil 'noerror)

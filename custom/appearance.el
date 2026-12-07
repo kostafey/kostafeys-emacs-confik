@@ -227,8 +227,6 @@
 (add-hook 'comint-mode-hook     'my-coding-hook)
 (add-hook 'js-mode-hook         'my-coding-hook)
 (add-hook 'js-ts-mode-hook      'my-coding-hook)
-(add-hook 'typescript-mode-hook 'my-coding-hook)
-(add-hook 'tide-mode            'my-coding-hook)
 (add-hook 'sql-mode-hook        'my-coding-hook)
 (add-hook 'go-ts-mode-hook      'my-coding-hook)
 (add-hook 'powershell-mode-hook 'my-coding-hook)

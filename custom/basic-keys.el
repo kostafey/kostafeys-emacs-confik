@@ -169,10 +169,6 @@
 (global-set-key [next]     'pager-page-down)
 (global-set-key [prior]    'pager-page-up)
 
-(when (eq system-type 'gnu/linux)
-  (global-set-key [(mouse-5)] #'(lambda () (interactive) (smooth-scroll 1)))
-  (global-set-key [(mouse-4)] #'(lambda () (interactive) (smooth-scroll -1))))
-
 ;;-------------------------------------------------------------------
 ;; sgml-mode
 ;; html/xml tags navigation

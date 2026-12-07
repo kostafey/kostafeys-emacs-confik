@@ -9,10 +9,6 @@
   (wrap-region-add-wrapper "~" "~"))
 
 ;;-------------------------------------------------------------------
-;; nxhtml
-;; (load (concat site-lisp-path "nxhtml/autostart.el"))
-
-;;-------------------------------------------------------------------
 ;; htmlize: M-x htmlize-buffer, htmlize-region and htmlize-file; the HTML
 ;; export of Org fontifies code blocks with it too.
 (use-package htmlize
