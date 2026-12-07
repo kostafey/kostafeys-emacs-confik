@@ -111,7 +111,7 @@
 ;; `M-x so-long-revert' brings the file's own mode back.
 (global-so-long-mode 1)
 (setq inhibit-startup-message t) ;; Do not show startup message
-(fset 'yes-or-no-p 'y-or-n-p)    ;; Ask user a "y or n" question
+(setq use-short-answers t)       ;; Answer "yes or no" questions with y or n
 (setq default-tab-width 2)       ;; Number of spaces in the tab
 (setq-default tab-width 2)
 (setq-default indent-tabs-mode nil)
