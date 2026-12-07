@@ -57,10 +57,8 @@ specific git repo/branch:
  '(cider :type git :host github :repo "clojure-emacs/cider" :branch "master"))
 ```
 
-A legacy `package.el`/ELPA path also exists (`custom/elpa-conf.el` defines the
-`use-elpa` helper), but new packages should use straight. The
-`package-selected-packages` list inside `custom.el` is a legacy artifact, not
-the source of truth.
+The `package-selected-packages` list inside `custom.el` is a legacy artifact,
+not the source of truth.
 
 ## Conventions
 

@@ -1,6 +1,10 @@
 ;;; -*- lexical-binding: t -*-
-(require 'elpa-conf)
-(use-elpa 'lua-mode)
+(straight-use-package
+ `(lua-mode :type git :host nil
+            :repo ,(pcase system-type
+                     ('windows-nt "https://github.com/immerrr/lua-mode.git")
+                     ('gnu/linux "git@github.com:immerrr/lua-mode.git"))
+            :branch "master"))
 
 (defvar lua-keywords
   '("and" "break" "do" "else" "elseif" "end"  "for" "function"
