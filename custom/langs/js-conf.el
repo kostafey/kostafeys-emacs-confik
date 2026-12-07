@@ -155,9 +155,6 @@ waiting browser and pretty print the result in a separate buffer."
 ;; (wrap-region-add-wrapper "{/*" "*/}" "/" 'rjsx-mode)
 (add-to-list 'auto-mode-alist '("\\.less$" . css-mode))
 
-;; npm install -g eslint
-(setq flycheck-checker-error-threshold 10000)
-
 ;;------------------------------------------------------------
 ;; Language servers
 ;;

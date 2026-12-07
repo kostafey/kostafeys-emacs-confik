@@ -215,14 +215,6 @@ divider included; `dirvish-side' sets the width of the text area."
   (define-key ghostel-semi-char-mode-map (kbd "M-`") #'k/outline-side))
 
 ;;-------------------------------------------------------------------
-;; flycheck - on-the-fly syntax checking, used by rust-conf and js-conf
-;;
-(use-package flycheck
-  :straight '(flycheck :type git :host github
-			                 :repo "flycheck/flycheck" :branch "master")
-  :defer t)
-
-;;-------------------------------------------------------------------
 ;; eglot
 ;;
 (defun k/eglot-server-name (orig server)

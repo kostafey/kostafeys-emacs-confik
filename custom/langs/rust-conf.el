@@ -3,16 +3,7 @@
  '(rust-mode :type git :host github
 					   :repo "rust-lang/rust-mode" :branch "master"))
 
-(straight-use-package
- '(flycheck-rust :type git :host github
-					       :repo "flycheck/flycheck-rust" :branch "master"))
-
 (when (require 'rust-mode nil 'noerror)
-  ;; --------
-  ;; flycheck
-  (eval-after-load 'flycheck
-    '(add-hook 'flycheck-mode-hook #'flycheck-rust-setup))
-
   ;; -------
   ;; compile
   (require 'compile)
