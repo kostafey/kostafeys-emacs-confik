@@ -155,7 +155,6 @@ waiting browser and pretty print the result in a separate buffer."
 (add-to-list 'auto-mode-alist '("\\.gs$" . js2-mode)) ; js-ts-mode
 (add-to-list 'auto-mode-alist '("\\.jsx$" . rjsx-mode)) ; js-ts-mode
 ;; (wrap-region-add-wrapper "{/*" "*/}" "/" 'rjsx-mode)
-(add-to-list 'auto-mode-alist '("\\.less$" . css-mode))
 
 ;;------------------------------------------------------------
 ;; Language servers
