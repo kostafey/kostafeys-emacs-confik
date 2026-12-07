@@ -10,8 +10,6 @@
   :ensure nil
   :bind (("C-M-d" . hop-at-point)
          ("C-x d" . hop-at-point-other-window)
-         ("M-S-<left>" . hop-backward)
-         ("M-S-<right>" . hop-forward)
          ("<C-mouse-1>" . hop-by-mouse)))
 
 ;;-------------------------------------------------------------------

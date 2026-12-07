@@ -5,7 +5,6 @@
 
 ;; Optional integration with hopper.el (see `eframe-kill-buffer').
 (defvar hop-arrived-via-hop)
-(declare-function hop-backward "hopper")
 
 (defun eframe-pop-emacs ()
   (interactive)
@@ -14,14 +13,13 @@
 (defun eframe-kill-buffer ()
   "Kill current buffer.
 If the buffer was entered via `hop-at-point' (see hopper.el), return to
-the previous position with `hop-backward' after killing it instead of
+the previous position with `xref-go-back' after killing it instead of
 switching to the previous buffer."
   (interactive)
-  (if (and (bound-and-true-p hop-arrived-via-hop)
-           (fboundp 'hop-backward))
+  (if (bound-and-true-p hop-arrived-via-hop)
       (progn
         (kill-buffer (current-buffer))
-        (hop-backward))
+        (xref-go-back))
     (kill-buffer (current-buffer))))
 
 (defun eframe-pop-buffer (mode)

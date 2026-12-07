@@ -58,6 +58,10 @@
 (global-set-key (kbd "C-S-z") 'undo-redo)  ; Redo C-S-z
 ;; Jump back through the positions of recent changes
 (global-set-key (kbd "C-x x") 'last-change-jump)
+;; Go back and forth through the xref history: the jumps of `M-.' and
+;; `hop-at-point'.
+(global-set-key (kbd "M-S-<left>") 'xref-go-back)
+(global-set-key (kbd "M-S-<right>") 'xref-go-forward)
 
 (global-set-key (kbd "C-q") 'quoted-insert)
 (global-set-key [(delete)] 'delete-char)

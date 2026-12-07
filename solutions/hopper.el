@@ -5,10 +5,14 @@
 ;;
 ;; (global-set-key (kbd "C-M-d") 'hop-at-point)
 ;; (global-set-key (kbd "<C-down-mouse-1>") 'hop-by-mouse)
+;;
+;; Every hop leaves its origin in the xref history: `xref-go-back' (M-,)
+;; returns there.
 
 ;;; Code:
 
 (require 's)
+(require 'xref)
 (require 'basic-navigation)
 (require 'clojure-conf)
 
@@ -33,48 +37,10 @@
             (xref-find-definitions default)
           (error (xref-find-definitions (car (last (split-string default "/")))))))))
 
-(defvar hop-positions (list))
-(defvar hop-positions-max-length 20)
-(defvar hop-current-pos 0)
-
 (defvar-local hop-arrived-via-hop nil
   "Non-nil if the current buffer was entered via `hop-at-point'.
 Used by `eframe-kill-buffer' to return to the previous position with
-`hop-backward' after the buffer is killed.")
-
-(defun hop-clear ()
-  (interactive)
-  (setq hop-positions (list))
-  (setq hop-current-pos 0))
-
-(defun hop-update-positions (buffer point reason)
-  (let ((new-pos (list buffer point reason)))
-    (when (eq reason :hop)
-      (setq hop-current-pos 0)
-      (setq hop-positions (cons new-pos hop-positions)))
-    (when (eq reason :back)
-      (if (eq (nth 2 (nth hop-current-pos hop-positions)) :back)
-          (setcar (nthcdr hop-current-pos hop-positions) new-pos)
-        (if (eq hop-current-pos 0)
-         (setq hop-positions (cons new-pos hop-positions)))))
-    (if (> (length hop-positions) hop-positions-max-length)
-        (delete (car (last hop-positions)) hop-positions))))
-
-(defun hop-in-list ()
-  (switch-to-buffer (car (nth hop-current-pos hop-positions)))
-  (goto-char (cadr (nth hop-current-pos hop-positions))))
-
-(defun hop-backward ()
-  (interactive)
-  (hop-update-positions (current-buffer) (point) :back)
-  (cl-incf hop-current-pos)
-  (hop-in-list))
-
-(defun hop-forward ()
-  (interactive)
-  (when (> hop-current-pos 0)
-    (cl-decf hop-current-pos)
-    (hop-in-list)))
+`xref-go-back' after the buffer is killed.")
 
 (defvar hop-url-regexp
   (concat "\\s-*\\(\\w\\|\\+\\|-\\)+://\\(\\w\\|\\-\\)+\\(\\.\\w+\\)?"
@@ -131,9 +97,9 @@ Used by `eframe-kill-buffer' to return to the previous position with
                   (thing-at-point 'url))))
         (if (and url (string-match hop-url-regexp url))
             (browse-url url)
-          (let ((hop-origin-buffer (current-buffer)))
+          (let ((hop-origin-buffer (current-buffer))
+                (origin (point-marker)))
             (push-mark)
-            (hop-update-positions (current-buffer) (point) :hop)
             (cond
              ;; emacs-lisp-mode
              ((equal 'emacs-lisp-mode mode)
@@ -214,6 +180,12 @@ Used by `eframe-kill-buffer' to return to the previous position with
                       (semantic-ia-fast-jump point)
                     (error (hop-default-tag)))
                 (hop-default-tag))))
+            ;; Let `xref-go-back' return here.  The xref commands above
+            ;; record the origin themselves, and xref keeps one entry when
+            ;; the same position is recorded twice.
+            (unless (and (eq (current-buffer) hop-origin-buffer)
+                         (= (point) origin))
+              (xref-push-marker-stack origin))
             (unless (eq (current-buffer) hop-origin-buffer)
               (setq-local hop-arrived-via-hop t))))))))
 
