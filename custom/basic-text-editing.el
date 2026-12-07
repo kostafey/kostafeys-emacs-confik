@@ -326,14 +326,8 @@ Toggles between: “all lower”, “Init Caps”, “ALL CAPS”."
     (print (car list))
     (setq list (cdr list))))
 
-(defun json-format ()
-  "Pretty print json string."
-  (interactive)
-  (beginning-of-buffer)
-  (replace-string "," ",\n")
-  (js-mode)
-  (mark-whole-buffer)
-  (indent-for-tab-command))
+;; Old name of `json-pretty-print-buffer', for M-x.
+(defalias 'json-format #'json-pretty-print-buffer)
 
 (defun edn-format ()
   "Pretty print edn string."

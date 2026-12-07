@@ -73,7 +73,9 @@
     (with-current-buffer (get-buffer-create k/skewer-result-buffer)
       (erase-buffer)
       (insert (cdr (assoc 'value result)) "\n")
-      (json-format))))
+      ;; A value such as `undefined' is no JSON: it stays as it is.
+      (ignore-errors (json-pretty-print-buffer))
+      (js-json-mode))))
 
 (defun k/skewer-pprint-eval-last-expression ()
   "Evaluate the JavaScript expression before the point in the
