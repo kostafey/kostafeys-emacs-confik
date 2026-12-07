@@ -1,10 +1,5 @@
 ;;; js-conf.el  -*- lexical-binding: t -*-
 
-(use-package skewer-mode
-  :straight '(skewer-mode :type git :host github
-			                    :repo "skeeto/skewer-mode" :branch "master")
-  :defer t)
-
 (setq native-comp-jit-compilation-deny-list
       '("js2-mode" "rjsx-mode"))
 ;; js2-mode comes as a dependency of rjsx-mode.  A recipe of its own goes
@@ -28,69 +23,6 @@
   :straight '(web-mode :type git :host github
 			                 :repo "fxbois/web-mode" :branch "master")
   :defer t)
-
-;;------------------------------------------------------------
-;; skewer-mode
-;;
-(add-hook 'js-mode-hook 'skewer-mode)
-(add-hook 'js2-mode-hook 'skewer-mode)
-(add-hook 'css-mode-hook 'skewer-css-mode)
-(add-hook 'html-mode-hook 'skewer-html-mode)
-
-;;------------------------------------------------------------
-;;        Steps to communicate to the "external" site
-;; For example, there is an application running in localhost:8080.
-;;
-;; 1. (setq httpd-port 8081) in `.emacs'
-;; 2. Install `greasemonkey' for Firefox or `tampermonkey' for Chrome.
-;; 3. Add `skewer-everything.user.js' script.
-;; 4. Modify this script: var host = 'http://localhost:8081';
-;; 5. M-x `run-skewer' (get new tab for localhost:8081)
-;; 6. M-x `skewer-repl'
-;; 7. Reload target "external" localhost:8080 tab in browser
-;; 8. At this point, you'll get 2 clients in skewer-repl.
-;;    So you have to close localhost:8081 tab.
-;;------------------------------------------------------------
-
-;; Before M-x `run-skewer' check port 8080 is free.
-;; Use (setq httpd-port 8081) otherwise.
-(setq httpd-port 8081)
-
-(defun skewer-eval-region (start end)
-  "Evaluate the region as JavaScript code."
-  (interactive "r")
-  (skewer-eval (buffer-substring-no-properties start end)
-               #'skewer-post-minibuffer))
-
-(defvar k/skewer-result-buffer "*skewer-result*"
-  "Buffer name for `k/skewer-pprint-eval-last-expression' result output.")
-
-(defun k/skewer-post-pprint (result)
-  "Pretty print the value of RESULT in `k/skewer-result-buffer'."
-  (if (not (skewer-success-p result))
-      (skewer-post-minibuffer result)
-    (with-current-buffer (get-buffer-create k/skewer-result-buffer)
-      (erase-buffer)
-      (insert (cdr (assoc 'value result)) "\n")
-      ;; A value such as `undefined' is no JSON: it stays as it is.
-      (ignore-errors (json-pretty-print-buffer))
-      (js-json-mode))))
-
-(defun k/skewer-pprint-eval-last-expression ()
-  "Evaluate the JavaScript expression before the point in the
-waiting browser and pretty print the result in a separate buffer."
-  (interactive)
-  (if js2-mode-buffer-dirty-p
-      (js2-mode-wait-for-parse
-       (skewer--save-point #'k/skewer-pprint-eval-last-expression))
-    (cl-destructuring-bind (string start end) (skewer-get-last-expression)
-      (skewer-flash-region start end)
-      (skewer-eval string #'k/skewer-post-pprint :verbose t)
-      (display-buffer (get-buffer-create k/skewer-result-buffer)))))
-
-(with-eval-after-load 'skewer-mode
-  (define-key skewer-mode-map
-    (kbd "C-c C-p") 'k/skewer-pprint-eval-last-expression))
 
 ;;------------------------------------------------------------
 ;; npm-mode
