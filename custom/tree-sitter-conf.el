@@ -26,54 +26,38 @@
 ;; Additional directories to look for tree-sitter language definitions:
 ;; `treesit-extra-load-path'
 
-;; Install via M-x `treesit-install-language-grammar'
-;; or
-;; (mapc #'treesit-install-language-grammar
-;;       (mapcar #'car treesit-language-source-alist))
-(setq
- treesit-language-source-alist
- '((bash "https://github.com/tree-sitter/tree-sitter-bash")
-   (cmake "https://github.com/uyha/tree-sitter-cmake")
-   (css "https://github.com/tree-sitter/tree-sitter-css")
-   (elisp "https://github.com/Wilfred/tree-sitter-elisp")
-   (go "https://github.com/tree-sitter/tree-sitter-go")
-   (html "https://github.com/tree-sitter/tree-sitter-html")
-   (javascript "https://github.com/tree-sitter/tree-sitter-javascript" "master" "src")
-   (json "https://github.com/tree-sitter/tree-sitter-json")
-   (make "https://github.com/alemuller/tree-sitter-make")
-   ;; Block structure and inline markup are two parsers of one grammar;
-   ;; zig-ts-mode highlights Markdown in doc comments with both.
-   (markdown "https://github.com/tree-sitter-grammars/tree-sitter-markdown"
-             "split_parser" "tree-sitter-markdown/src")
-   (markdown-inline
-    "https://github.com/tree-sitter-grammars/tree-sitter-markdown"
-    "split_parser" "tree-sitter-markdown-inline/src")
-   (toml "https://github.com/tree-sitter/tree-sitter-toml")
-   (tsx "https://github.com/tree-sitter/tree-sitter-typescript" "master" "tsx/src")
-   (typescript "https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src")
-   (yaml "https://github.com/ikatyang/tree-sitter-yaml")
-   (scala "https://github.com/tree-sitter/tree-sitter-scala")))
+;; The tree-sitter modes that come with Emacs pin the grammar recipe they
+;; are written for in `treesit-language-source-alist' and offer to install
+;; the grammar when turned on (`treesit-auto-install-grammar').  Some
+;; third-party modes bring their recipes too: `clojure-ts-mode' installs
+;; its grammars when turned on, `asciidoc-mode' and `zig-ts-mode' with
+;; M-x `asciidoc-install-grammars' and M-x `zig-ts-install-grammars'.
+;; The recipes of the other grammars are set next to their modes below.
 
 ;; Check: (treesit-language-available-p 'scala)
 ;; All TC modes: C-h a -ts-mode$
 
 ;; Java and Python: `java-ts-mode' and `python-ts-mode' come with Emacs,
-;; which pins the grammar recipe they are written for (so the list above
-;; leaves these languages out) and offers to install it when the mode is
-;; turned on: run M-x java-ts-mode or M-x python-ts-mode in such a buffer
-;; once.  Until the grammar is there, `java-mode' or `python-mode' stays.
+;; which pins the grammar recipe they are written for and offers to install
+;; it when the mode is turned on: run M-x java-ts-mode or M-x python-ts-mode
+;; in such a buffer once.  Until the grammar is there, `java-mode' or
+;; `python-mode' stays.
 (when (treesit-language-available-p 'java)
   (add-to-list 'major-mode-remap-alist '(java-mode . java-ts-mode)))
 (when (treesit-language-available-p 'python)
   (add-to-list 'major-mode-remap-alist '(python-mode . python-ts-mode)))
 
-;; JSON: until the grammar is installed (M-x treesit-install-language-grammar
-;; RET json, by the recipe above), `js-json-mode' stays.
+;; JSON: `json-ts-mode' pins its grammar recipe and offers to install it
+;; when turned on: run M-x json-ts-mode in a JSON buffer once.  Until the
+;; grammar is there, `js-json-mode' stays.
 (when (treesit-language-available-p 'json)
   (add-to-list 'major-mode-remap-alist '(js-json-mode . json-ts-mode)))
 
-;; Scala: until the grammar is installed (M-x treesit-install-language-grammar
-;; RET scala, by the recipe above), `scala-mode' stays.
+;; Scala: `scala-ts-mode' brings no grammar recipe, hence the one here.
+;; Until the grammar is installed (M-x treesit-install-language-grammar RET
+;; scala), `scala-mode' stays.
+(add-to-list 'treesit-language-source-alist
+             '(scala "https://github.com/tree-sitter/tree-sitter-scala"))
 (straight-use-package
  `(scala-ts-mode :type git :host nil
                  :repo ,(pcase system-type
