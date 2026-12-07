@@ -47,6 +47,19 @@
 (when (treesit-language-available-p 'python)
   (add-to-list 'major-mode-remap-alist '(python-mode . python-ts-mode)))
 
+;; JavaScript: `js-ts-mode' needs the javascript and jsdoc grammars, whose
+;; recipes js.el pins, and offers to install them when turned on: run M-x
+;; js-ts-mode in a JavaScript buffer once.  Until both are there, `js-mode'
+;; stays, and `js-jsx-mode' for JSX instead of `k/jsx-ts-mode' (js-conf).
+;; `javascript-mode', the alias of `js-mode', is what `auto-mode-alist'
+;; names.
+(when (and (treesit-language-available-p 'javascript)
+           (treesit-language-available-p 'jsdoc))
+  (dolist (remap '((js-mode . js-ts-mode)
+                   (javascript-mode . js-ts-mode)
+                   (js-jsx-mode . k/jsx-ts-mode)))
+    (add-to-list 'major-mode-remap-alist remap)))
+
 ;; JSON: `json-ts-mode' pins its grammar recipe and offers to install it
 ;; when turned on: run M-x json-ts-mode in a JSON buffer once.  Until the
 ;; grammar is there, `js-json-mode' stays.

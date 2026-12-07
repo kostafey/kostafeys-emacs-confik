@@ -1,22 +1,9 @@
 ;;; js-conf.el  -*- lexical-binding: t -*-
 
-(setq native-comp-jit-compilation-deny-list
-      '("js2-mode" "rjsx-mode"))
-;; js2-mode comes as a dependency of rjsx-mode.  A recipe of its own goes
-;; before rjsx-mode, otherwise straight warns of two different recipes.
-;; (use-package js2-mode
-;;   :straight '(js2-mode :type git :host github
-;; 			                 :repo "mooz/js2-mode" :branch "master")
-;;   :defer t)
-(use-package rjsx-mode ; <- js2-mode
-  :straight '(rjsx-mode :type git :host github
-			                  :repo "felipeochoa/rjsx-mode" :branch "master")
-  :defer t)
-
 (use-package npm-mode
   :straight '(npm-mode :type git :host github
 			                 :repo "mojochao/npm-mode" :branch "master")
-  ;; `js-base-mode' covers js, js-ts, js2 and rjsx modes.
+  ;; `js-base-mode' covers js and js-ts modes.
   :hook ((js-base-mode js-json-mode json-ts-mode typescript-ts-base-mode)
          . npm-mode))
 (use-package web-mode
@@ -36,10 +23,8 @@
    (format "%s run build --prefer-offline --no-audit" k/npm)))
 
 (with-eval-after-load 'js
-  (dolist (map (list js-mode-map js-json-mode-map js-jsx-mode-map))
+  (dolist (map (list js-base-mode-map js-json-mode-map))
     (define-key map (kbd "C-c C-c") 'k/npm-mode-build)))
-(with-eval-after-load 'js2-mode
-  (define-key js2-mode-map (kbd "C-c C-c") 'k/npm-mode-build))
 (with-eval-after-load 'typescript-ts-mode
   (define-key typescript-ts-base-mode-map (kbd "C-c C-c") 'k/npm-mode-build))
 ;; `json-ts-mode' stands in for `js-json-mode', see tree-sitter-conf.el.
@@ -78,21 +63,28 @@
 ;; npm -g install js-beautify
 ;; M-x `web-beautify-js'
 
-(add-hook 'js-mode-hook #'(lambda () (setq js2-basic-offset 2)))
-
 ;;------------------------------------------------------------
-;; JavaScript IDE
-(add-to-list 'auto-mode-alist '("\\.js$" . js2-mode)) ; js-ts-mode
-(add-to-list 'auto-mode-alist '("\\.gs$" . js2-mode)) ; js-ts-mode
-(add-to-list 'auto-mode-alist '("\\.jsx$" . rjsx-mode)) ; js-ts-mode
-;; (wrap-region-add-wrapper "{/*" "*/}" "/" 'rjsx-mode)
+;; JavaScript and JSX
+;;
+;; `js-ts-mode' replaces `js-mode', and `k/jsx-ts-mode' `js-jsx-mode', once
+;; their grammars are installed, see tree-sitter-conf.el.  JSX is written
+;; by hand and gets eglot; plain JavaScript is mostly what a build turns
+;; out, and does not.
+(setq js-indent-level 2)
+(add-to-list 'auto-mode-alist '("\\.jsx\\'" . js-jsx-mode))
+;; Google Apps Script.
+(add-to-list 'auto-mode-alist '("\\.gs\\'" . javascript-mode))
+
+(define-derived-mode k/jsx-ts-mode js-ts-mode "JSX"
+  "`js-ts-mode' for JSX files.
+A mode of its own, so that eglot announces them as javascriptreact.")
 
 ;;------------------------------------------------------------
 ;; Language servers
 ;;
 ;; eglot runs the servers it finds on `exec-path' and never installs
-;; them: `k/npm-language-servers-install' installs those of rjsx-mode
-;; here and php-mode in php-conf.
+;; them: `k/npm-language-servers-install' installs those of the TypeScript
+;; modes here and php-mode in php-conf.
 ;; typescript-language-server drives tsserver, which TypeScript 7 no
 ;; longer ships.
 (defvar k/npm-language-servers
@@ -120,13 +112,13 @@ whose bin directory is on PATH."
              (message "Installed %s" (string-join k/npm-language-servers " "))
            (message "npm install failed, see %s" (buffer-name log))))))))
 
-;; rjsx-mode derives from js-mode, whose entry in `eglot-server-programs'
-;; would announce JSX files as plain JavaScript.
 (with-eval-after-load 'eglot
   (add-to-list 'eglot-server-programs
-               '((rjsx-mode :language-id "javascriptreact")
+               '(((k/jsx-ts-mode :language-id "javascriptreact")
+                  (js-jsx-mode :language-id "javascriptreact"))
                  . ("typescript-language-server" "--stdio"))))
-(add-hook 'rjsx-mode-hook #'eglot-ensure)
+(add-hook 'k/jsx-ts-mode-hook #'eglot-ensure)
+(add-hook 'js-jsx-mode-hook #'eglot-ensure)
 
 ;; TypeScript and TSX: `auto-mode-alist' picks `typescript-ts-mode' and
 ;; `tsx-ts-mode' once their grammars are installed, and eglot runs
@@ -139,35 +131,5 @@ whose bin directory is on PATH."
 (add-to-list 'auto-mode-alist '("\\.ftl$" . web-mode))
 (setq web-mode-enable-current-element-highlight t)
 (setq-default web-mode-markup-indent-offset 4)
-
-;;------------------------------------------------------------
-;; rjsx-mode
-(require 'basic-keys)
-
-(defun k/rjsx-forward (&optional select)
-  (interactive)
-  (if (eq ?< (char-after))
-      (progn
-        (k/char-forward select)
-        (rjsx-jump-closing-tag)
-        (k/sexp-forward select))
-    (k/sexp-forward select)))
-
-(defun k/rjsx-backward (&optional select)
-  (interactive)
-  (if (eq ?> (char-before))
-      (progn
-        (k/char-backward select)
-        (rjsx-jump-opening-tag)
-        (k/sexp-backward select))
-    (k/sexp-backward select)))
-
-(with-eval-after-load 'rjsx-mode
-  (define-key rjsx-mode-map (kbd "C-M-<right>") 'k/rjsx-forward)
-  (define-key rjsx-mode-map (kbd "C-M-<left>") 'k/rjsx-backward)
-  (define-key rjsx-mode-map (kbd "C-S-M-<right>")
-    #'(lambda () (interactive) (k/rjsx-forward t)))
-  (define-key rjsx-mode-map (kbd "C-S-M-<left>")
-    #'(lambda () (interactive) (k/rjsx-backward t))))
 
 (provide 'js-conf)

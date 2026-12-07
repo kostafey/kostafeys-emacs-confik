@@ -167,8 +167,9 @@ to the position there with `xref-go-back'.")
              ((equal 'php-mode mode)
               (let ((xref-prompt-for-identifier nil))
                 (call-interactively 'xref-find-definitions)))
-             ;; rjsx-mode
-             ((equal 'rjsx-mode mode)
+             ;; JavaScript and TypeScript
+             ((provided-mode-derived-p mode 'js-base-mode
+                                       'typescript-ts-base-mode)
               (let ((xref-prompt-for-identifier nil))
                 (call-interactively 'xref-find-definitions)))
              ;; other modes

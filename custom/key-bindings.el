@@ -308,14 +308,9 @@
 
 ;;----------------------------------------------------------------------
 ;; JavaScript
-;; In js-mode, js2-mode, js-jsx-mode, js-json-mode, json-ts-mode,
-;; typescript-ts-mode and tsx-ts-mode
+;; In js-mode, js-ts-mode, js-json-mode, json-ts-mode, typescript-ts-mode
+;; and tsx-ts-mode
 ;; C-c C-c     k/npm-mode-build              js-conf.el
-;; In rjsx-mode
-;; C-M-<right> k/rjsx-forward                js-conf.el
-;; C-M-<left>  k/rjsx-backward               js-conf.el
-;; C-S-M-<right> (k/rjsx-forward t)            js-conf.el
-;; C-S-M-<left> (k/rjsx-backward t)           js-conf.el
 
 ;; In rst-mode, unbound to leave the global C-M-a prefix
 ;; C-M-a       nil                           text-modes-conf.el
