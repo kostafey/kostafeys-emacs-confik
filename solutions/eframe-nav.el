@@ -12,15 +12,16 @@
 
 (defun eframe-kill-buffer ()
   "Kill current buffer.
-If the buffer was entered via `hop-at-point' (see hopper.el), return to
-the previous position with `xref-go-back' after killing it instead of
-switching to the previous buffer."
+If the buffer was entered via `hop-at-point' (see hopper.el), select the
+window the hop came from and return to the position there with
+`xref-go-back'."
   (interactive)
-  (if (bound-and-true-p hop-arrived-via-hop)
-      (progn
-        (kill-buffer (current-buffer))
-        (xref-go-back))
-    (kill-buffer (current-buffer))))
+  (let ((hop-window (bound-and-true-p hop-arrived-via-hop)))
+    (kill-buffer (current-buffer))
+    (when hop-window
+      (when (window-live-p hop-window)
+        (select-window hop-window))
+      (xref-go-back))))
 
 (defun eframe-pop-buffer (mode)
   "Focus or display the most recently used buffer in major mode MODE.

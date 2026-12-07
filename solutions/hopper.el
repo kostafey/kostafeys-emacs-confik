@@ -37,9 +37,9 @@
           (error (xref-find-definitions (car (last (split-string default "/")))))))))
 
 (defvar-local hop-arrived-via-hop nil
-  "Non-nil if the current buffer was entered via `hop-at-point'.
-Used by `eframe-kill-buffer' to return to the previous position with
-`xref-go-back' after the buffer is killed.")
+  "The window `hop-at-point' came to the current buffer from, or nil.
+`eframe-kill-buffer' kills the buffer, selects that window and returns
+to the position there with `xref-go-back'.")
 
 (defvar hop-url-regexp
   (concat "\\s-*\\(\\w\\|\\+\\|-\\)+://\\(\\w\\|\\-\\)+\\(\\.\\w+\\)?"
@@ -97,6 +97,7 @@ Used by `eframe-kill-buffer' to return to the previous position with
         (if (and url (string-match hop-url-regexp url))
             (browse-url url)
           (let ((hop-origin-buffer (current-buffer))
+                (hop-origin-window (selected-window))
                 (origin (point-marker)))
             (push-mark)
             (cond
@@ -186,14 +187,36 @@ Used by `eframe-kill-buffer' to return to the previous position with
                          (= (point) origin))
               (xref-push-marker-stack origin))
             (unless (eq (current-buffer) hop-origin-buffer)
-              (setq-local hop-arrived-via-hop t))))))))
+              (setq-local hop-arrived-via-hop hop-origin-window))))))))
 
 (defun hop-at-point-other-window (point)
-  "Jump to the entity definition at POINT position at neighboring window."
+  "Show the definition of the entity at POINT in the other window.
+The selected window keeps its buffer, and the other one goes straight to
+the definition, so its buffer history does not get the selected buffer.
+A single window is split first.  When the hop shows nothing, the
+selected window stays selected, and a window split for it is deleted."
   (interactive "d")
-  (when (not (mirror-window))
-    (other-window 1)
-    (hop-at-point (point))))
+  (let* ((origin (selected-window))
+         (buffer (current-buffer))
+         (split (one-window-p))
+         (other (if split (split-window-right) (next-window)))
+         (other-buffer (window-buffer other))
+         (other-point (window-point other)))
+    (select-window other)
+    ;; `hop-at-point' reads the entity in BUFFER and shows its definition
+    ;; in the selected window.
+    (set-buffer buffer)
+    (hop-at-point point)
+    (if (and (eq (selected-window) other)
+             (eq (window-buffer other) other-buffer)
+             (= (window-point other) other-point))
+        (progn
+          (select-window origin)
+          (when split
+            (delete-window other)))
+      (with-current-buffer (window-buffer (selected-window))
+        (when hop-arrived-via-hop
+          (setq-local hop-arrived-via-hop origin))))))
 
 (provide 'hopper)
 
