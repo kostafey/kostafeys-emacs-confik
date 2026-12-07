@@ -13,9 +13,17 @@
 ;; (load (concat site-lisp-path "nxhtml/autostart.el"))
 
 ;;-------------------------------------------------------------------
-;; htmllize
-(require 'htmlize)
-(setq htmlize-output-type (quote css))
+;; htmlize: M-x htmlize-buffer, htmlize-region and htmlize-file; the HTML
+;; export of Org fontifies code blocks with it too.
+(use-package htmlize
+  :straight `(htmlize :type git :host nil
+                      :repo ,(pcase system-type
+                               ('windows-nt
+                                "https://github.com/hniksic/emacs-htmlize.git")
+                               ('gnu/linux
+                                "git@github.com:hniksic/emacs-htmlize.git"))
+                      :branch "master")
+  :defer t)
 
 ;;-------------------------------------------------------------------
 ;; XML and HTML
