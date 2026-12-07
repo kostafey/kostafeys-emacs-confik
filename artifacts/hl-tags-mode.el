@@ -160,12 +160,17 @@ next to nothing however far the element extends."
                                    '(1 . 1)))))))))
     (error nil)))
 
+(defvar-local hl-tags-context-function nil
+  "Function returning the tags to highlight, or nil for the built-in ones.
+It is called with no arguments and returns what `hl-tags-context' does.
+Lets a mode with tags of its own, such as JSX, use hl-tags-mode.")
+
 (defun hl-tags-context ()
   "Return a pair ((start . end) . (start . end)) containing the
 boundaries of the current start and end tag , or nil."
-  (if (eq major-mode 'nxml-mode)
-      (hl-tags-context-nxml-mode)
-    (hl-tags-context-sgml-mode)))
+  (cond (hl-tags-context-function (funcall hl-tags-context-function))
+        ((eq major-mode 'nxml-mode) (hl-tags-context-nxml-mode))
+        (t (hl-tags-context-sgml-mode))))
 
 (defun hl-tags-update ()
   (let ((ctx (hl-tags-context)))
