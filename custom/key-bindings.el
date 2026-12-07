@@ -308,7 +308,8 @@
 
 ;;----------------------------------------------------------------------
 ;; JavaScript
-;; In js-mode, js2-mode, js-jsx-mode, web-mode, js-json-mode and json-ts-mode
+;; In js-mode, js2-mode, js-jsx-mode, js-json-mode, json-ts-mode,
+;; typescript-ts-mode and tsx-ts-mode
 ;; C-c C-c     k/npm-mode-build              js-conf.el
 ;; In skewer-mode
 ;; C-c C-p     k/skewer-pprint-eval-last-expression js-conf.el

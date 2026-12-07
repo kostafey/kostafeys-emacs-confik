@@ -22,8 +22,7 @@
   :straight '(npm-mode :type git :host github
 			                 :repo "mojochao/npm-mode" :branch "master")
   ;; `js-base-mode' covers js, js-ts, js2 and rjsx modes.
-  :hook ((js-base-mode js-json-mode json-ts-mode
-          typescript-ts-base-mode web-mode)
+  :hook ((js-base-mode js-json-mode json-ts-mode typescript-ts-base-mode)
          . npm-mode))
 (use-package web-mode
   :straight '(web-mode :type git :host github
@@ -109,8 +108,8 @@ waiting browser and pretty print the result in a separate buffer."
     (define-key map (kbd "C-c C-c") 'k/npm-mode-build)))
 (with-eval-after-load 'js2-mode
   (define-key js2-mode-map (kbd "C-c C-c") 'k/npm-mode-build))
-(with-eval-after-load 'web-mode
-  (define-key web-mode-map (kbd "C-c C-c") 'k/npm-mode-build))
+(with-eval-after-load 'typescript-ts-mode
+  (define-key typescript-ts-base-mode-map (kbd "C-c C-c") 'k/npm-mode-build))
 ;; `json-ts-mode' stands in for `js-json-mode', see tree-sitter-conf.el.
 (with-eval-after-load 'json-ts-mode
   (define-key json-ts-mode-map (kbd "C-c C-c") 'k/npm-mode-build))
@@ -197,9 +196,13 @@ whose bin directory is on PATH."
                  . ("typescript-language-server" "--stdio"))))
 (add-hook 'rjsx-mode-hook #'eglot-ensure)
 
+;; TypeScript and TSX: `auto-mode-alist' picks `typescript-ts-mode' and
+;; `tsx-ts-mode' once their grammars are installed, and eglot runs
+;; typescript-language-server for them by default.
+(add-hook 'typescript-ts-base-mode-hook #'eglot-ensure)
+
 ;;------------------------------------------------------------
 ;; web-mode
-(add-to-list 'auto-mode-alist '("\\.tsx\\'" . web-mode))
 (add-to-list 'auto-mode-alist '("\\.jsp\\'" . web-mode))
 (add-to-list 'auto-mode-alist '("\\.ftl$" . web-mode))
 (setq web-mode-enable-current-element-highlight t)
