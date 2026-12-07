@@ -27,11 +27,11 @@
                 (list "~/.emacs.d/custom/mysnippets")))
   (yas-global-mode 1))
 
-(defun yas/next-field-or-maybe-expand-1 ()
+(defun k/yas-next-field-or-maybe-expand ()
   (interactive)
-  (let ((yas/fallback-behavior 'return-nil))
-    (unless (yas/expand)
-      (yas/next-field))))
+  (let ((yas-fallback-behavior 'return-nil))
+    (unless (yas-expand)
+      (yas-next-field))))
 
 (defun open-line-or-yas ()
   (interactive)
@@ -43,6 +43,6 @@
     ((expand-abbrev))
     (t
      (setq *yas-invokation-point* (point))
-     (yas/next-field-or-maybe-expand-1))))
+     (k/yas-next-field-or-maybe-expand))))
 
 (provide 'yas-conf)

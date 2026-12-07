@@ -334,7 +334,7 @@ the Magit buffer stays visible.  Cf. `hop-at-point-other-window'."
   (define-key diffview-mode-map (kbd "<prior>") 'k/diffview-page-up)
   (define-key diffview-mode-map (kbd "C-<up>") 'k/diffview-scroll-down-line)
   (define-key diffview-mode-map (kbd "C-<down>") 'k/diffview-scroll-up-line)
-  (define-key diffview-mode-map (kbd "<mouse-4>") 'k/diffview-scroll-down-line)
-  (define-key diffview-mode-map (kbd "<mouse-5>") 'k/diffview-scroll-up-line))
+  (define-key diffview-mode-map (kbd "<wheel-up>") 'k/diffview-scroll-down-line)
+  (define-key diffview-mode-map (kbd "<wheel-down>") 'k/diffview-scroll-up-line))
 
 (provide 'version-control)

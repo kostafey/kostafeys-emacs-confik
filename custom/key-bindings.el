@@ -359,8 +359,8 @@
 ;; <prior>     k/diffview-page-up            version-control.el
 ;; C-<up>      k/diffview-scroll-down-line   version-control.el
 ;; C-<down>    k/diffview-scroll-up-line     version-control.el
-;; <mouse-4>   k/diffview-scroll-down-line   version-control.el
-;; <mouse-5>   k/diffview-scroll-up-line     version-control.el
+;; <wheel-up>  k/diffview-scroll-down-line   version-control.el
+;; <wheel-down> k/diffview-scroll-up-line    version-control.el
 ;; In smerge-mode, the smerge-command-prefix
 ;; C-c s       smerge-basic-map              version-control.el
 ;;   cheat sheet, bound by smerge-mode itself under that prefix:

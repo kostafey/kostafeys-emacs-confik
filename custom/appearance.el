@@ -18,7 +18,7 @@
                    :repo "magnars/dash.el" :branch "master")
   :config
   ;; Font lock of dash functions in emacs lisp buffers
-  (eval-after-load "dash" '(dash-enable-font-lock)))
+  (global-dash-fontify-mode))
 
 (straight-use-package
  '(rainbow-delimiters :type git :host github

@@ -237,7 +237,7 @@ With ARG recode from Russian o English."
   "Copy region as column (rectangle) to operating system's clipboard.
 This command will also put the text in register 0. (see: `copy-to-register')"
   (interactive "r")
-  (let ((x-select-enable-clipboard t))
+  (let ((select-enable-clipboard t))
     (copy-rectangle-to-register ?0 p1 p2)
     (kill-new
      (with-temp-buffer
@@ -361,11 +361,11 @@ Toggles between: “all lower”, “Init Caps”, “ALL CAPS”."
 Take into account cr-lf dos line endings."
   (interactive
    (list
-    (1+ (string-to-int
+    (1+ (string-to-number
          (read-from-minibuffer
           "Goto char: " nil nil nil 'goto-char-zero-history)))))
   (when (string-match "dos" (symbol-name buffer-file-coding-system))
-    (beginning-of-buffer)
+    (goto-char (point-min))
     (let ((cr-lf-pos 0)
           (offset 0))
       (while (and (not (eq nil cr-lf-pos)) (< cr-lf-pos char-pos))

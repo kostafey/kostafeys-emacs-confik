@@ -7,9 +7,7 @@
 (setq bidi-inhibit-bpa t)
 
 (when (eq system-type 'windows-nt)
-  (if (>= emacs-major-version 25)
-      (remove-hook 'find-file-hooks 'vc-refresh-state)
-    (remove-hook 'find-file-hooks 'vc-find-file-hook))
+  (remove-hook 'find-file-hook #'vc-refresh-state)
 
   ;;------------------------------------------------------------
   ;; magit

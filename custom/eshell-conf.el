@@ -90,9 +90,11 @@ A detached HEAD shows as its abbreviated commit.  An unborn branch, which
   "Goto end of prompt or beginning of line."
   (interactive)
   (let ((p (point)))
-    (eshell-bol)
+    ;; The prompt is a field: `beginning-of-line' stops at its end,
+    ;; `forward-line' does not.
+    (beginning-of-line)
     (if (= p (point))
-        (beginning-of-line))))
+        (forward-line 0))))
 
 (defalias 'eshell/ff 'find-file)
 (defalias 'eshell/emacs 'find-file)
