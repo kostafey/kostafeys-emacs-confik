@@ -139,7 +139,8 @@ overwritten."
 (defun k/vterm-buffer ()
   "Set buffer `vterm-buffer-name' or return nil if buffer does not exist."
   (let ((current-vterm-buffer
-         (-find (lambda (b) (equal (buffer-name b) vterm-buffer-name))
+         (-find (lambda (b) (equal (buffer-name b)
+                                   (bound-and-true-p vterm-buffer-name)))
                 (buffer-list))))
     (when current-vterm-buffer
       (set-buffer current-vterm-buffer))))
