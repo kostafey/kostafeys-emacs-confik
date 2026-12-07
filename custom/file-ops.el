@@ -15,22 +15,9 @@
         (kill-buffer buffer)
         (message "File '%s' successfully removed" filename)))))
 
-(defun rename-file-of-buffer ()
-  "Renames both current buffer and file it's visiting."
-  (interactive)
-  (let ((filename (buffer-file-name)))
-    (if (not filename)
-        (message "Buffer '%s' is not visiting a file!" (buffer-name))
-      (let ((new-name (read-from-minibuffer
-                       "New name: "
-                       (file-name-nondirectory (buffer-file-name)))))
-        (if (get-buffer new-name)
-            (message "A buffer named '%s' already exists!" new-name)
-          (progn
-            (rename-file filename new-name 1)
-            (rename-buffer new-name)
-            (set-visited-file-name new-name)
-            (set-buffer-modified-p nil)))))))
+;; Old names of `rename-visited-file', for M-x.
+(defalias 'rename-file-of-buffer #'rename-visited-file)
+(defalias 'move-buffer-file #'rename-visited-file)
 
 (defun k/rename-buffer (newname &optional unique)
   "Like `rename-buffer', but prompt with the current buffer name to edit.
@@ -40,24 +27,6 @@ With a prefix argument UNIQUE, make NEWNAME unique by appending <N>."
                       (buffer-name) 'buffer-name-history)
          current-prefix-arg))
   (rename-buffer newname unique))
-
-(defun move-buffer-file (dir)
-  "Moves both current buffer and file it's visiting to DIR."
-  (interactive "DNew directory: ")
-  (let* ((name (buffer-name))
-         (filename (buffer-file-name))
-         (dir
-          (if (string-match dir "\\(?:/\\|\\\\)$")
-              (substring dir 0 -1) dir))
-         (newname (concat dir "/" name)))
-    (if (not filename)
-        (message "Buffer '%s' is not visiting a file!" name)
-      (progn
-        (copy-file filename newname 1)
-        (delete-file filename)
-        (set-visited-file-name newname)
-        (set-buffer-modified-p nil)
-        t))))
 
 (defun file-ops-native-path (file)
   "Return FILE as the system writes paths.
