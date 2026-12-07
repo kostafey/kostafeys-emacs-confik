@@ -6,9 +6,6 @@
 (straight-use-package
  '(dash :type git :host github
 				:repo "magnars/dash.el" :branch "master"))
-(straight-use-package
- '(emacs-libvterm :type git :host github
-			            :repo "akermu/emacs-libvterm" :branch "master"))
 
 ;;----------------------------------------------------------------------
 ;; clojure

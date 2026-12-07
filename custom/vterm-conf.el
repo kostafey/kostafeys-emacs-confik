@@ -1,9 +1,5 @@
 ;;; vterm-conf.el --- vterm terminal configuration.  -*- lexical-binding: t -*-
 
-(straight-use-package
- '(emacs-libvterm :type git :host github
-			            :repo "akermu/emacs-libvterm" :branch "master"))
-
 (use-package vterm
   :straight `(vterm
               :type git :host nil
