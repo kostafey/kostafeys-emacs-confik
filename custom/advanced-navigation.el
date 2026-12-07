@@ -9,8 +9,12 @@
 (use-package hopper
   :ensure nil
   :bind (("C-M-d" . hop-at-point)
-         ("C-x d" . hop-at-point-other-window)
-         ("<C-mouse-1>" . hop-by-mouse)))
+         ("C-x d" . hop-at-point-other-window)))
+
+;; C-mouse-1 finds the definition of the identifier clicked on.  Not in
+;; basic-keys: turning the mode on loads xref, which has to be straight's
+;; copy, not the built-in one (see straight-conf.el).
+(global-xref-mouse-mode 1)
 
 ;;-------------------------------------------------------------------
 ;; highlight-symbol

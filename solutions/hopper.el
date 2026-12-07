@@ -4,7 +4,6 @@
 
 ;;
 ;; (global-set-key (kbd "C-M-d") 'hop-at-point)
-;; (global-set-key (kbd "<C-down-mouse-1>") 'hop-by-mouse)
 ;;
 ;; Every hop leaves its origin in the xref history: `xref-go-back' (M-,)
 ;; returns there.
@@ -195,12 +194,6 @@ Used by `eframe-kill-buffer' to return to the previous position with
   (when (not (mirror-window))
     (other-window 1)
     (hop-at-point (point))))
-
-(defun hop-by-mouse (start-event)
-  "Jump to the entity definition by mouse click."
-  (interactive "e")
-  ;; (mouse-drag-region start-event)
-  (hop-at-point (point)))
 
 (provide 'hopper)
 
