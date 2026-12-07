@@ -188,14 +188,9 @@
                              0 'font-lock-warning-face t))))
 
 ;;-------------------------------------------------------------------
-;; Replace lambda with λ.
+;; Show lambda as λ.
 ;;
-(font-lock-add-keywords
- 'emacs-lisp-mode
- '(("(\\(lambda\\)\\>" (0 (prog1 ()
-                       (compose-region (match-beginning 1)
-                                       (match-end 1)
-                                       ?λ))))))
+(add-hook 'emacs-lisp-mode-hook #'prettify-symbols-mode)
 
 (provide 'basic-look-and-feel)
 
