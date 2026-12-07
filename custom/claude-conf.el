@@ -277,7 +277,17 @@ claude-code-ide: without it, no instance can be running."
   :straight `(claude-code-ide
               :type git :host nil
               :repo "https://github.com/manzaltu/claude-code-ide.el"
-              :branch "main")
+              :branch "main"
+              ;; The fork's `develop' carries the pull requests not merged
+              ;; upstream yet.  Remotes named the GitHub way, not straight's:
+              ;; `origin' is the fork, `upstream' the original.
+              :remote "upstream"
+              :fork (:repo ,(concat (if (eq system-type 'windows-nt)
+                                        "https://github.com/"
+                                      "git@github.com:")
+                                    "kostafey/claude-code-ide.el.git")
+                     :branch "develop"
+                     :remote "origin"))
   :bind (("C-c C-'" . claude-code-ide-menu)
          ("C-M-a c" . k/claude-code-ide)
          ("C-M-a M-c" . claude-code-ide)
