@@ -32,29 +32,6 @@ Delegate everything else to ORIG-FUN (`lisp-indent-function').
 
 (setq eval-expression-print-level nil)
 
-(defun byte-recompile-custom-files()
-  (interactive)
-  (let ((site-lisp-path "~/.emacs.d/"))
-    (byte-recompile-directory (concat site-lisp-path "custom/") 0 t)
-    (byte-recompile-directory (concat site-lisp-path "custom/langs") 0 t)
-    (byte-recompile-directory (concat site-lisp-path "solutions") 0 t)
-    (byte-recompile-directory (concat site-lisp-path "artifacts/") 0 t)))
-
-(defun byte-compile-current-buffer ()
-  "`byte-compile' current buffer if it's emacs-lisp-mode and compiled file exists."
-  (interactive)
-  (when (and (eq major-mode 'emacs-lisp-mode)
-             (file-exists-p (byte-compile-dest-file buffer-file-name)))
-    (byte-compile-file buffer-file-name)))
-
-(defun native-compile-current-buffer ()
-  "`native-compile' current buffer if it's emacs-lisp-mode."
-  (interactive)
-  (when (eq major-mode 'emacs-lisp-mode)
-    (native-compile-async buffer-file-name)))
-
-(add-hook 'after-save-hook 'byte-compile-current-buffer)
-
 ;;------------------------------------------------------------
 ;; pprint
 (define-derived-mode elisp-result-mode emacs-lisp-mode "elisp-result"
