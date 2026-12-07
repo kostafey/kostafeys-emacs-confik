@@ -289,7 +289,7 @@
 
 ;;----------------------------------------------------------------------
 ;; Go
-;; In go-mode
+;; In go-ts-mode
 ;; C-c C-c     go-compile                    go-conf.el
 ;; C-c C-e     go-run                        go-conf.el
 ;; C-x C-e     go-run                        go-conf.el

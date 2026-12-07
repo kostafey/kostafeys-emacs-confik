@@ -1,4 +1,4 @@
-;;; go-conf.el --- go-mode configuration  -*- lexical-binding: t -*-
+;;; go-conf.el --- Go configuration  -*- lexical-binding: t -*-
 
 ;;---------------------
 ;; Environment example:
@@ -20,31 +20,24 @@
 ;; export PATH=$PATH:$GOPATH/bin
 
 ;; --------------------
-;; Navigation & go-mode
-;; go install github.com/rogpeppe/godef@latest
-;; go install golang.org/x/tools/cmd/godoc@latest
-;; Assume gofmt provided with golang SDK distribution.
-(straight-use-package
- '(go-mode :type git :host github
-				   :repo "dominikh/go-mode.el" :branch "master"))
+;; go-ts-mode
+;;
+;; The built-in `go-ts-mode' opens .go files, `go-mod-ts-mode' go.mod.
+;; Go indents with tabs (gofmt): one tab per level, shown 4 columns wide.
+(setq go-ts-indent-offset 4)
 
-(add-hook 'go-mode-hook
-          (lambda ()
-            (font-lock-mode)
-            (setq indent-tabs-mode nil)
-            (setq tab-width 4)))
-;; eldoc comes from gopls, via eglot below.
-;; The `go-eldoc' hook that used to sit here was dead weight: the package was
-;; never declared, so every .go buffer opened with `File mode specification
-;; error: (void-function go-eldoc-setup)', and upstream is orphaned anyway --
-;; it drove the `gocode' daemon that gopls replaced.
+(defun k/go-tab-width ()
+  "Show a tab as wide as one level of Go indentation."
+  (setq tab-width go-ts-indent-offset))
+
+(dolist (hook '(go-ts-mode-hook go-mod-ts-mode-hook go-work-ts-mode-hook))
+  (add-hook hook #'k/go-tab-width))
 
 ;; --------
 ;; LSP
 ;; go install golang.org/x/tools/gopls@latest
 ;; eglot runs gopls, its default entry in `eglot-server-programs'.
-(add-hook 'go-mode-hook #'eglot-ensure)
-(add-hook 'go-mode-hook #'my-common-coding-hook)
+(add-hook 'go-ts-mode-hook #'eglot-ensure)
 
 ;; -----------
 ;; Compilation
@@ -57,7 +50,7 @@
   (if (not (string-match "go" compile-command))
       (set (make-local-variable 'compile-command)
            go-compile-command)))
-(add-hook 'go-mode-hook 'my-go-mode-hook)
+(add-hook 'go-ts-mode-hook 'my-go-mode-hook)
 
 (defun go-compile ()
   (interactive)
@@ -70,9 +63,9 @@
   (compile
    (format "go run \"%s\""(buffer-file-name))))
 
-(with-eval-after-load 'go-mode
-  (define-key go-mode-map (kbd "C-c C-c") 'go-compile)
-  (define-key go-mode-map (kbd "C-c C-e") 'go-run)
-  (define-key go-mode-map (kbd "C-x C-e") 'go-run))
+(with-eval-after-load 'go-ts-mode
+  (define-key go-ts-mode-map (kbd "C-c C-c") 'go-compile)
+  (define-key go-ts-mode-map (kbd "C-c C-e") 'go-run)
+  (define-key go-ts-mode-map (kbd "C-x C-e") 'go-run))
 
 (provide 'go-conf)

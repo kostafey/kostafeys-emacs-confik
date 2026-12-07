@@ -230,7 +230,7 @@
 (add-hook 'typescript-mode-hook 'my-coding-hook)
 (add-hook 'tide-mode            'my-coding-hook)
 (add-hook 'sql-mode-hook        'my-coding-hook)
-(add-hook 'go-mode-hook         'my-coding-hook)
+(add-hook 'go-ts-mode-hook      'my-coding-hook)
 (add-hook 'powershell-mode-hook 'my-coding-hook)
 (add-hook 'rust-mode-hook       'my-coding-hook)
 (add-hook 'php-mode-hook        'my-coding-hook)

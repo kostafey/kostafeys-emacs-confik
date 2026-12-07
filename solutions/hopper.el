@@ -139,12 +139,6 @@ to the position there with `xref-go-back'.")
                 (let ((xref-prompt-for-identifier nil))
                   (call-interactively 'xref-find-definitions)))
                ))
-             ;; go-mode
-             ((equal 'go-mode mode)
-              (if (and (boundp 'eglot--managed-mode) eglot--managed-mode)
-                  (call-interactively 'xref-find-definitions)
-                (when (functionp 'godef-jump)
-                  (godef-jump point))))
              ;; rust-mode
              ((and (equal 'rust-mode mode)
                    (functionp 'racer-find-definition))
@@ -167,9 +161,9 @@ to the position there with `xref-go-back'.")
              ((equal 'php-mode mode)
               (let ((xref-prompt-for-identifier nil))
                 (call-interactively 'xref-find-definitions)))
-             ;; JavaScript and TypeScript
+             ;; JavaScript, TypeScript and Go
              ((provided-mode-derived-p mode 'js-base-mode
-                                       'typescript-ts-base-mode)
+                                       'typescript-ts-base-mode 'go-ts-mode)
               (let ((xref-prompt-for-identifier nil))
                 (call-interactively 'xref-find-definitions)))
              ;; other modes
