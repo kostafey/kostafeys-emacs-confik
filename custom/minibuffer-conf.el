@@ -21,6 +21,25 @@
           read-buffer-completion-ignore-case t
           completion-ignore-case t)))
 
+;; `orderless' filters without sorting, so `consult-buffer' keeps its
+;; sources in order: open buffers above recent files.  `fussy' (see
+;; `completition-corfu-conf.el') puts itself first in `completion-styles'
+;; and sorts by fzf score across all groups, which lifts a file above a
+;; buffer whenever the file scores higher.  Only the `multi-category' of
+;; `consult--multi' gets `orderless'; elsewhere fussy and fzf-native stay.
+(use-package orderless
+  :straight '(orderless
+              :type git :host github
+              :repo "oantolin/orderless" :branch "master")
+  :demand t
+  :config
+  (setq orderless-matching-styles '(orderless-literal orderless-flex)
+        ;; Highlight matches the way `fussy' does, with the face the theme
+        ;; styles, not the bold blue `orderless-match-face-N'.
+        orderless-match-faces [completions-common-part])
+  (add-to-list 'completion-category-overrides
+               '(multi-category (styles orderless basic))))
+
 ;; Configure directory extension.
 (use-package vertico-directory
   :straight '(vertico
