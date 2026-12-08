@@ -28,6 +28,15 @@
   "Let AceJump word mode find the words inside paths in ghostel."
   (setq-local ace-jump-word-mode-syntax-table (standard-syntax-table)))
 
+(defun k/ghostel-plain-spaces ()
+  "Show non-ASCII spaces in ghostel as ordinary ones.
+`nobreak-char-display' draws every Unicode horizontal space in the
+`nobreak-space' face, underlined.  In a terminal such a space is
+program output, not a typo to catch: the ASCII diagrams Claude Code
+renders with mermaid-ascii use U+2003 in edge labels, since the edge
+line is drawn over ASCII spaces."
+  (face-remap-add-relative 'nobreak-space 'default))
+
 (defun k/ghostel-clipboard-image-p ()
   "Non-nil when the clipboard holds an image rather than text.
 X11 advertises what it can convert the selection to; a screenshot taken
@@ -197,7 +206,8 @@ forwarding to pick the text up."
          ("m" . ghostel-project)
          ("M" . ghostel-project-list-buffers))
   :hook ((ghostel-mode . k/ghostel-enable-paste-override)
-         (ghostel-mode . k/ghostel-ace-jump-words))
+         (ghostel-mode . k/ghostel-ace-jump-words)
+         (ghostel-mode . k/ghostel-plain-spaces))
   :config
   ;; Copying several lines out of a full-screen TUI.
   ;;
