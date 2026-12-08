@@ -293,6 +293,37 @@ the feature that owns them, so leave them alone."
       (let ((kill-buffer-query-functions nil))
         (kill-buffer buffer)))))
 
+;; Reopen the file of a killed buffer, as C-S-t reopens a closed tab in a
+;; browser.  Only buffers visiting a file are remembered: nothing else can
+;; be brought back once killed.
+(defvar k/killed-files nil
+  "Files of killed buffers, the most recently killed first.")
+
+(defun k/remember-killed-file ()
+  "Put the file of the buffer being killed at the head of `k/killed-files'."
+  (when buffer-file-name
+    (setq k/killed-files
+          (seq-take (cons buffer-file-name
+                          (delete buffer-file-name k/killed-files))
+                    20))))
+
+(add-hook 'kill-buffer-hook #'k/remember-killed-file)
+
+(defun k/reopen-killed-file ()
+  "Visit the file of the most recently killed buffer.
+Files that no longer exist or are visited again already are skipped and
+dropped from `k/killed-files'."
+  (interactive)
+  (let (file)
+    (while (and k/killed-files (not file))
+      (let ((candidate (pop k/killed-files)))
+        (when (and (file-exists-p candidate)
+                   (not (get-file-buffer candidate)))
+          (setq file candidate))))
+    (if file
+        (find-file file)
+      (message "No killed file to reopen"))))
+
 (defun find-file-from-clipboard ()
   "Open file or directory path from clipboard (kill ring) if path exists."
   (interactive)

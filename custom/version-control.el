@@ -314,7 +314,7 @@ the Magit buffer stays visible.  Cf. `hop-at-point-other-window'."
 (global-set-key (kbd "M-W") 'k/multi-magit-project-status)
 
 (with-eval-after-load 'magit-mode
-  (define-key magit-mode-map (kbd "C-w") 'kill-buffer)
+  (define-key magit-mode-map (kbd "C-w") 'kill-current-buffer)
   (define-key magit-mode-map (kbd "S-M-w") 'magit-copy-buffer-revision)
   (define-key magit-mode-map (kbd "M-w") 'diffview-current)
   (define-key magit-mode-map (kbd "C-s-<down>") 'magit-section-forward)

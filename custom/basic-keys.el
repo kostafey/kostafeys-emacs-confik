@@ -382,6 +382,7 @@
 (global-set-key (kbd "C-c C-w") 'kill-special-buffers)
 (global-set-key (kbd "C-x a s") 'find-file-from-clipboard)
 (global-set-key (kbd "C-c k") 'delete-this-buffer-and-file)
+(global-set-key (kbd "C-M-z") 'k/reopen-killed-file)
 
 ;;-------------------------------------------------------------------
 ;; Switch buffers

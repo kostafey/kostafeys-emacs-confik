@@ -46,6 +46,7 @@
 ;; C-M-e       eframe-pop-emacs              advanced-navigation.el
 ;; C-w         eframe-kill-buffer            advanced-navigation.el
 ;; C-S-w       bury-buffer                   basic-keys.el
+;; C-M-z       k/reopen-killed-file          basic-keys.el
 ;; C-<next>    next-buffer                   basic-keys.el
 ;; C-<prior>   previous-buffer               basic-keys.el
 ;; C-x C-c     temporary-persistent-switch-buffer advanced-navigation.el
@@ -326,7 +327,7 @@
 ;; C-M-g p     git-gutter:popup-hunk         version-control.el
 ;; C-M-g r     git-gutter:revert-hunk        version-control.el
 ;; In magit-mode
-;; C-w         kill-buffer                   version-control.el
+;; C-w         kill-current-buffer           version-control.el
 ;; S-M-w       magit-copy-buffer-revision    version-control.el
 ;; M-w         diffview-current              version-control.el
 ;; C-s-<down>  magit-section-forward         version-control.el
