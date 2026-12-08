@@ -303,6 +303,31 @@ Trades,Data,USD,AAPL,\"2000-01-01, 09:00:00\",10
 ;; instead of a separate dialog.
 (setq epg-pinentry-mode 'loopback)
 
+;;-------------------------------------------------------------------
+;; graphviz-dot-mode
+;;
+(use-package graphviz-dot-mode
+  :straight '(graphviz-dot-mode :type git :host github
+			                          :repo "ppareit/graphviz-dot-mode"
+                                :branch "master")
+  :config
+  (setq graphviz-dot-indent-width 4))
+
+;;-------------------------------------------------------------------
+;; mermaid-ascii - Mermaid diagrams in comments drawn as text,
+;; see solutions/mermaid-ascii.el
+;;
+(use-package mermaid-ascii
+  :straight nil
+  :bind ("C-c m" . mermaid-ascii-run)
+  :config
+  (setq mermaid-ascii-args '("-p" "0"
+                             "-x" "4"
+                             "-y" "2")
+        mermaid-ascii-begin  "graph::begin"
+        mermaid-ascii-output "graph::output"
+        mermaid-ascii-end    "graph::end"))
+
 (use-package yaml-mode
   :straight '(yaml-mode :type git :host github
 			                          :repo "yoshiki/yaml-mode"
