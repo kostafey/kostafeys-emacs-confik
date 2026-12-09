@@ -86,7 +86,9 @@
          ("C-S-f" . consult-line)
          ("C-S-r" . consult-line-multi)
          ("C-M-f" . consult-ripgrep)
-         ("C-c C-f" . consult-find)     ; find file
+         ;; Find a file by name with fd: `consult-find' runs "find", the
+         ;; system FIND on Windows.
+         ("C-c C-f" . consult-fd)
          ;; Defined in `basic.el':
          ;; ("C-S-b" . bookmark-set)
          ;; ("C-b" . bookmark-jump) ; <f3>

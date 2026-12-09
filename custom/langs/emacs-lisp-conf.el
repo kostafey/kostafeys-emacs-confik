@@ -67,6 +67,8 @@ Delegate everything else to ORIG-FUN (`lisp-indent-function').
 (define-key emacs-lisp-mode-map (kbd "C-c p") 'k/el-insert-eval-last-sexp)
 (define-key emacs-lisp-mode-map (kbd "C-c C-p") 'k/el-pprint-eval-last-sexp)
 (define-key emacs-lisp-mode-map (kbd "C-n e b") 'k/el-eval-buffer)
+;; Leave C-c C-f to the global `consult-fd', not `elisp-byte-compile-file'.
+(define-key emacs-lisp-mode-map (kbd "C-c C-f") nil)
 
 ;; Eval Emacs Lisp in any mode
 (global-set-key (kbd "C-c M-e") 'eval-last-sexp)

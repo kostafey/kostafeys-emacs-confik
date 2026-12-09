@@ -127,6 +127,8 @@
     (define-key org-mode-map (kbd "M-<right>") nil)
     (define-key org-mode-map (kbd "C-c C-p") 'k/el-pprint-eval-last-sexp)
     (define-key org-mode-map (kbd "C-a") nil)
+    ;; Leave C-c C-f to the global `consult-fd'.
+    (define-key org-mode-map (kbd "C-c C-f") nil)
     (define-key org-mode-map (kbd "M-a") nil)
     (define-key org-mode-map (kbd "C-j") 'join-next-line-space-n)
     (define-key org-mode-map (kbd "C-x t") 'org-todo)

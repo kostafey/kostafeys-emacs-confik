@@ -182,7 +182,9 @@ Unlike `sgml-font-lock-keywords', it does not set the text inside <b>,
               ;; Keep the global `copy-to-clipboard-buffer-file-path'.
               ("M-p" . nil)
               ;; Plain `delete-backward-char', no outdenting by levels.
-              ("DEL" . nil)))
+              ("DEL" . nil)
+              ;; Keep the global `consult-fd'.
+              ("C-c C-f" . nil)))
 
 (defun k/markdown-yank-quote ()
   "Insert the last kill as a Markdown quote, filled to `fill-column'.

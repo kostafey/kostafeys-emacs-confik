@@ -151,6 +151,7 @@
 ;; M-<f1>      k/notes                       advanced-navigation.el
 ;; C-x M-<f1>  k/notes-search                advanced-navigation.el
 ;; C-M-n       k/project-find-file           project-conf.el
+;; C-c C-f     consult-fd                    minibuffer-conf.el
 ;; <f2>        consult-imenu                 minibuffer-conf.el
 ;; <f3>        consult-bookmark              minibuffer-conf.el
 

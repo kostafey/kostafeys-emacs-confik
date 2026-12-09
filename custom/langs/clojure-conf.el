@@ -207,7 +207,7 @@ overwritten."
   (k/clojure-define-keys clojure-ts-mode-map))
 
 ;; Once connected, `cider-mode' takes over C-c C-f, C-c C-l and C-c RET;
-;; leave C-c C-f to the global `consult-find' and C-c RET to the
+;; leave C-c C-f to the global `consult-fd' and C-c RET to the
 ;; `clojure-mode-map' binding above.
 (with-eval-after-load 'cider-mode
   (define-key cider-mode-map (kbd "C-c C-f") nil)
