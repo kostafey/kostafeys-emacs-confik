@@ -45,6 +45,15 @@
 ;; it is stripped from the diagram lines before rendering and put before
 ;; every line of the drawing.  So the block works in any comment syntax,
 ;; and in plain text, without starting the buffer's major mode anywhere.
+;;
+;; In Org, a source block in the language graph-easy is drawn into its
+;; #+RESULTS: when evaluated.  The header argument :format is ascii or
+;; boxart (by default `graph-easy-format'), and :from dot reads the
+;; block as DOT:
+;;
+;; #+begin_src graph-easy :format boxart
+;; [ write a diagram ] --> [ C-c C-c ]
+;; #+end_src
 
 ;;; Code:
 
@@ -198,6 +207,17 @@ graph-easy.el for the block layout."
       (when (fboundp 'k/flash-region)
         (k/flash-region out-beg (+ out-beg (length result))))
       (message "Rendered the Graph::Easy diagram."))))
+
+;;;###autoload
+(defun org-babel-execute:graph-easy (body params)
+  "Draw the Graph::Easy diagram BODY of an Org source block.
+Header arguments in PARAMS: :format is ascii or boxart, by default
+`graph-easy-format'; :from dot reads BODY as DOT."
+  (let ((graph-easy-args (if-let* ((from (cdr (assq :from params))))
+                             (list (format "--from=%s" from))
+                           graph-easy-args)))
+    (graph-easy--render body (or (cdr (assq :format params))
+                                 graph-easy-format))))
 
 (provide 'graph-easy)
 

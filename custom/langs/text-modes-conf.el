@@ -316,12 +316,14 @@ Trades,Data,USD,AAPL,\"2000-01-01, 09:00:00\",10
   (setq graphviz-dot-indent-width 4))
 
 ;;-------------------------------------------------------------------
-;; graph-easy - Graph::Easy diagrams in comments drawn as text,
-;; see solutions/graph-easy.el
+;; graph-easy - Graph::Easy diagrams in comments and Org source blocks
+;; drawn as text, see solutions/graph-easy.el
 ;;
 (use-package graph-easy
   :straight nil
   :bind ("C-c m" . graph-easy-run)
+  ;; The first evaluated graph-easy source block in Org loads it.
+  :commands org-babel-execute:graph-easy
   ;; `ascii' or `boxart' (Unicode box drawing).
   :custom (graph-easy-format 'boxart))
 
