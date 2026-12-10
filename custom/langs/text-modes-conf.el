@@ -184,7 +184,56 @@ Unlike `sgml-font-lock-keywords', it does not set the text inside <b>,
               ;; Plain `delete-backward-char', no outdenting by levels.
               ("DEL" . nil)
               ;; Keep the global `consult-fd'.
-              ("C-c C-f" . nil)))
+              ("C-c C-f" . nil)
+              ("C-." . k/markdown-quote-or-unquote-this)))
+
+(defun k/markdown-quote-or-unquote-this (&optional lines)
+  "Quote or unquote lines as a Markdown blockquote.
+Act on the lines of the active region, otherwise on the current line,
+or on LINES lines from it with a numeric prefix argument.  When every
+non-blank line is already quoted, remove one level of \"> \" from them.
+Otherwise prefix each line with \"> \", and blank lines with \">\" alone,
+so that the quote stays one block; a single blank line gets \"> \",
+ready to type the quote."
+  (interactive "*p")
+  (let* ((region (use-region-p))
+         (from (if region (region-beginning) (line-beginning-position)))
+         (to (if region (region-end) (line-end-position lines)))
+         (beg (save-excursion
+                (goto-char (min from to))
+                (line-beginning-position)))
+         (end (copy-marker
+               (save-excursion
+                 (goto-char (max from to))
+                 ;; A region ending at the start of a line leaves it out.
+                 (when (and region (bolp) (> (point) beg))
+                   (backward-char))
+                 (line-end-position))))
+         (single (save-excursion
+                   (goto-char beg)
+                   (>= (line-end-position) end)))
+         (unquote (save-excursion
+                    (and (progn (goto-char beg)
+                                (re-search-forward "^[ \t]*>" end t))
+                         (progn (goto-char beg)
+                                (not (re-search-forward
+                                      "^[ \t]*[^ \t>\n]" end t))))))
+         (pos (copy-marker (point) t)))
+    (goto-char beg)
+    (while (progn
+             (cond (unquote
+                    (when (looking-at "\\([ \t]*\\)> ?")
+                      (replace-match "\\1")))
+                   ((looking-at "[ \t]*$")
+                    (delete-region (point) (match-end 0))
+                    (insert (if single "> " ">")))
+                   (t (insert "> ")))
+             (and (zerop (forward-line 1))
+                  (bolp)
+                  (<= (point) end))))
+    (goto-char pos)
+    (set-marker pos nil)
+    (set-marker end nil)))
 
 (defun k/markdown-yank-quote ()
   "Insert the last kill as a Markdown quote, filled to `fill-column'.

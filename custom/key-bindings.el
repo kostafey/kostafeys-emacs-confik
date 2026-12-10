@@ -20,6 +20,8 @@
 ;; M-q         fill-paragraph                Emacs default
 ;; M-Q         unfill-paragraph              basic-keys.el
 ;; C-c q       k/markdown-yank-quote         text-modes-conf.el
+;; In markdown-mode
+;; C-.         k/markdown-quote-or-unquote-this text-modes-conf.el
 ;;
 ;;===================================================================
 
