@@ -185,7 +185,16 @@ Unlike `sgml-font-lock-keywords', it does not set the text inside <b>,
               ("DEL" . nil)
               ;; Keep the global `consult-fd'.
               ("C-c C-f" . nil)
-              ("C-." . k/markdown-quote-or-unquote-this)))
+              ("C-." . k/markdown-quote-or-unquote-this)
+              ("C-c RET" . k/markdown-newline-no-fill)))
+
+(defun k/markdown-newline-no-fill ()
+  "Do what RET does, leaving the current line as it is.
+Run `markdown-enter-key' with `auto-fill-function' off, so that even in
+`auto-fill-mode' a line longer than `fill-column' is not broken."
+  (interactive "*")
+  (let ((auto-fill-function nil))
+    (markdown-enter-key)))
 
 (defun k/markdown-quote-or-unquote-this (&optional lines)
   "Quote or unquote lines as a Markdown blockquote.

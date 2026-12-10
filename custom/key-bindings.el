@@ -22,6 +22,7 @@
 ;; C-c q       k/markdown-yank-quote         text-modes-conf.el
 ;; In markdown-mode
 ;; C-.         k/markdown-quote-or-unquote-this text-modes-conf.el
+;; C-c RET     k/markdown-newline-no-fill    text-modes-conf.el
 ;;
 ;;===================================================================
 
