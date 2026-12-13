@@ -59,17 +59,16 @@
 ;; every line of the drawing.  So the block works in any comment syntax,
 ;; and in plain text, without starting the buffer's major mode anywhere.
 ;;
-;; In Org, a source block in the language mermaid-ascii, or graph-easy
-;; as before, is drawn into its #+RESULTS: when evaluated.  The header
-;; argument :format is ascii, boxart or dot (by default
-;; `mermaid-ascii-format'), and :from is auto, dot, graph-easy or mermaid
-;; (by default `mermaid-ascii-from'):
+;; In Org, a source block in the language mermaid-ascii is drawn into its
+;; #+RESULTS: when evaluated.  The header argument :format is ascii,
+;; boxart or dot (by default `mermaid-ascii-format'), and :from is auto,
+;; dot, graph-easy or mermaid (by default `mermaid-ascii-from'):
 ;;
-;; #+begin_src graph-easy :format ascii
+;; #+begin_src mermaid-ascii :format ascii
 ;; digraph { write -> "C-c C-c" }
 ;; #+end_src
 ;;
-;; #+begin_src graph-easy :format dot
+;; #+begin_src mermaid-ascii :format dot
 ;; [ Bonn ] -- train --> [ Berlin ]
 ;; #+end_src
 ;;
@@ -265,10 +264,6 @@ auto, dot, graph-easy or mermaid, by default `mermaid-ascii-from'."
                                                   mermaid-ascii-format)))
                          (cdr (assq :from params))
                          mermaid-ascii-max-width))
-
-;; Source blocks written as graph-easy before draw the same way.
-;;;###autoload
-(defalias 'org-babel-execute:graph-easy #'org-babel-execute:mermaid-ascii)
 
 (provide 'mermaid-ascii)
 

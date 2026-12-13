@@ -380,9 +380,8 @@ Trades,Data,USD,AAPL,\"2000-01-01, 09:00:00\",10
 (use-package mermaid-ascii
   :straight nil
   :bind ("C-c m" . mermaid-ascii-run)
-  ;; The first evaluated mermaid-ascii or graph-easy source block in Org
-  ;; loads it.
-  :commands (org-babel-execute:mermaid-ascii org-babel-execute:graph-easy)
+  ;; The first evaluated mermaid-ascii source block in Org loads it.
+  :commands org-babel-execute:mermaid-ascii
   :custom
   ;; `boxart' (Unicode box drawing), `ascii', or `dot' (the graph
   ;; written as Graphviz DOT instead of drawn).

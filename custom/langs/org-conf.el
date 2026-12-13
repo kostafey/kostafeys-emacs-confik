@@ -137,15 +137,15 @@ text is pasted by `cua-paste' with ARG."
 (add-hook 'org-mode-hook 'k/org-enable-paste-override)
 
 ;; Inhibit confirmation before interactively evaluating SQL, Python and
-;; diagram (graph-easy) code blocks in Org buffers.
+;; diagram (mermaid-ascii) code blocks in Org buffers.
 (defun my-org-confirm-babel-evaluate (lang body)
-  (not (member lang '("sql" "python" "graph-easy"))))
+  (not (member lang '("sql" "python" "mermaid-ascii"))))
 (setq org-confirm-babel-evaluate 'my-org-confirm-babel-evaluate)
 
-;; Diagram source blocks (graph-easy, drawn by solutions/mermaid-ascii.el)
+;; Diagram source blocks (mermaid-ascii, drawn by solutions/mermaid-ascii.el)
 ;; have no major mode of their own: C-c ' edits them in text-mode.
 (with-eval-after-load 'org-src
-  (add-to-list 'org-src-lang-modes '("graph-easy" . text)))
+  (add-to-list 'org-src-lang-modes '("mermaid-ascii" . text)))
 
 ;; ob-python writes the results file of `:results value' in the locale
 ;; encoding, which on Windows (cp1252) fails on Cyrillic.  Run Python in
