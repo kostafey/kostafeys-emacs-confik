@@ -374,8 +374,8 @@ Trades,Data,USD,AAPL,\"2000-01-01, 09:00:00\",10
   (setq graphviz-dot-indent-width 4))
 
 ;;-------------------------------------------------------------------
-;; mermaid-ascii - DOT and Mermaid diagrams in comments and Org source
-;; blocks drawn as text, see solutions/mermaid-ascii.el
+;; mermaid-ascii - DOT, Graph::Easy and Mermaid diagrams in comments and
+;; Org source blocks drawn as text, see solutions/mermaid-ascii.el
 ;;
 (use-package mermaid-ascii
   :straight nil
@@ -383,8 +383,13 @@ Trades,Data,USD,AAPL,\"2000-01-01, 09:00:00\",10
   ;; The first evaluated mermaid-ascii or graph-easy source block in Org
   ;; loads it.
   :commands (org-babel-execute:mermaid-ascii org-babel-execute:graph-easy)
-  ;; `boxart' (Unicode box drawing) or `ascii'.
-  :custom (mermaid-ascii-format 'boxart))
+  :custom
+  ;; `boxart' (Unicode box drawing), `ascii', or `dot' (the graph
+  ;; written as Graphviz DOT instead of drawn).
+  (mermaid-ascii-format 'boxart)
+  ;; The syntax: `auto' (told by the first line), `dot', `graph-easy'
+  ;; or `mermaid'.
+  (mermaid-ascii-from 'auto))
 
 (use-package yaml-mode
   :straight '(yaml-mode :type git :host github
