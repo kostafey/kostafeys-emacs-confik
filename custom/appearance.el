@@ -180,6 +180,19 @@
 
 (add-hook 'eglot-managed-mode-hook #'k/eglot-idle-highlight-setup)
 
+;; Highlighting the same thing is for names: of variables, functions,
+;; classes.  A symbol without a letter or a digit is not one: an operator
+;; (+, ->), a ruler, ASCII art or a diagram line, which in Lisp or of box
+;; drawing characters is one symbol from corner to corner.  Nor is a
+;; single character worth it: x, or H on a side of a double frame.  Do
+;; not highlight every copy of those on the screen.
+(defun k/idle-highlight-not-name-p (word)
+  "Return non-nil if WORD is one character or has no letters or digits."
+  (or (length< word 2)
+      (not (string-match-p "[[:alnum:]]" word))))
+
+(setq idle-highlight-exceptions #'k/idle-highlight-not-name-p)
+
 ;; Changing the major mode kills `idle-highlight--overlays' but not the
 ;; overlays themselves, which then stay highlighted for good; turn the
 ;; mode off first, while it still knows its overlays.
