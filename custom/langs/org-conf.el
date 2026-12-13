@@ -137,13 +137,13 @@ text is pasted by `cua-paste' with ARG."
 (add-hook 'org-mode-hook 'k/org-enable-paste-override)
 
 ;; Inhibit confirmation before interactively evaluating SQL, Python and
-;; Graph::Easy code blocks in Org buffers.
+;; diagram (graph-easy) code blocks in Org buffers.
 (defun my-org-confirm-babel-evaluate (lang body)
   (not (member lang '("sql" "python" "graph-easy"))))
 (setq org-confirm-babel-evaluate 'my-org-confirm-babel-evaluate)
 
-;; Graph::Easy source blocks (solutions/graph-easy.el) have no major mode
-;; of their own: C-c ' edits them in text-mode.
+;; Diagram source blocks (graph-easy, drawn by solutions/mermaid-ascii.el)
+;; have no major mode of their own: C-c ' edits them in text-mode.
 (with-eval-after-load 'org-src
   (add-to-list 'org-src-lang-modes '("graph-easy" . text)))
 

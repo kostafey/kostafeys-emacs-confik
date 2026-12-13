@@ -374,16 +374,17 @@ Trades,Data,USD,AAPL,\"2000-01-01, 09:00:00\",10
   (setq graphviz-dot-indent-width 4))
 
 ;;-------------------------------------------------------------------
-;; graph-easy - Graph::Easy diagrams in comments and Org source blocks
-;; drawn as text, see solutions/graph-easy.el
+;; mermaid-ascii - DOT and Mermaid diagrams in comments and Org source
+;; blocks drawn as text, see solutions/mermaid-ascii.el
 ;;
-(use-package graph-easy
+(use-package mermaid-ascii
   :straight nil
-  :bind ("C-c m" . graph-easy-run)
-  ;; The first evaluated graph-easy source block in Org loads it.
-  :commands org-babel-execute:graph-easy
-  ;; `ascii' or `boxart' (Unicode box drawing).
-  :custom (graph-easy-format 'boxart))
+  :bind ("C-c m" . mermaid-ascii-run)
+  ;; The first evaluated mermaid-ascii or graph-easy source block in Org
+  ;; loads it.
+  :commands (org-babel-execute:mermaid-ascii org-babel-execute:graph-easy)
+  ;; `boxart' (Unicode box drawing) or `ascii'.
+  :custom (mermaid-ascii-format 'boxart))
 
 (use-package yaml-mode
   :straight '(yaml-mode :type git :host github
