@@ -17,7 +17,13 @@
   ;; slows down `project-find-file' in large projects when a short query
   ;; matches many file names.  This also replaces `fussy-filter-flex',
   ;; whose regexp backtracks badly as the input grows longer.
-  (fussy-setup-fzf))
+  (fussy-setup-fzf)
+  ;; `fussy-setup' sets `completion-category-overrides' to its own list,
+  ;; so entries of other modules go in after it.  `consult--multi' gets
+  ;; `orderless', which keeps buffers above files in `consult-buffer':
+  ;; see `minibuffer-conf.el'.
+  (add-to-list 'completion-category-overrides
+               '(multi-category (styles orderless basic))))
 
 (use-package corfu
   :straight '(corfu :type git :host github
