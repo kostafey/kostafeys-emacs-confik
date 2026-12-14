@@ -6,7 +6,8 @@
   (wrap-region-global-mode t)
   (wrap-region-add-wrapper "*" "*")
   (wrap-region-add-wrapper "`" "`")
-  (wrap-region-add-wrapper "~" "~"))
+  (wrap-region-add-wrapper "~" "~")
+  (wrap-region-add-wrapper "=" "="))
 
 ;;-------------------------------------------------------------------
 ;; htmlize: M-x htmlize-buffer, htmlize-region and htmlize-file; the HTML
