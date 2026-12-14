@@ -41,6 +41,21 @@
                    (propertize (number-to-string scala-indent:step)
                                'face 'font-lock-keyword-face))))
 
+;; Files written for `scala-mode' keep their indentation step in a
+;; `-*- scala-indent:step: 4 -*-' line.  `scala-mode' is remapped to
+;; `scala-ts-mode' (tree-sitter-conf) and never loaded, so its declaration
+;; of the variable as safe is missing here; `scala-ts-mode' indents by
+;; `scala-ts-indent-offset', which takes the step.
+(put 'scala-indent:step 'safe-local-variable #'integerp)
+
+(defun k/scala-ts-take-indent-step ()
+  "Indent by a file-local `scala-indent:step' in `scala-ts-mode'."
+  (when (and (derived-mode-p 'scala-ts-mode)
+             (local-variable-p 'scala-indent:step))
+    (setq-local scala-ts-indent-offset scala-indent:step)))
+
+(add-hook 'hack-local-variables-hook #'k/scala-ts-take-indent-step)
+
 (use-package restclient
   :straight '(restclient :type git :host github
 			                   :repo "emacsmirror/restclient" :branch "master")

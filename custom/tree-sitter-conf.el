@@ -78,7 +78,17 @@
                            "https://github.com/KaranAhlawat/scala-ts-mode.git")
                           ('gnu/linux
                            "git@github.com:KaranAhlawat/scala-ts-mode.git"))
-                 :branch "main"))
+                 :branch "main"
+                 ;; The fork's `develop' carries the pull requests not
+                 ;; merged upstream yet.  Remotes named the GitHub way, not
+                 ;; straight's: `origin' is the fork, `upstream' the original.
+                 :remote "upstream"
+                 :fork (:repo ,(concat (if (eq system-type 'windows-nt)
+                                           "https://github.com/"
+                                         "git@github.com:")
+                                       "kostafey/scala-ts-mode.git")
+                        :branch "develop"
+                        :remote "origin")))
 (when (treesit-language-available-p 'scala)
   (add-to-list 'major-mode-remap-alist '(scala-mode . scala-ts-mode)))
 
