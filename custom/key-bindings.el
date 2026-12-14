@@ -485,6 +485,10 @@
 ;; C-c e s     ejc-strinp-sql-at-point       unwrap the SQL from a string literal
 ;; C-c e S     ejc-dress-sql-at-point        wrap the SQL into a string literal
 ;; C-c e f     ejc-format-sql-at-point       format the SQL at point
+;; In ejc-sql-mode in org-mode, leaving the key to org-mode or global map
+;; C-c C-c     nil                           ejc-sql-conf.el
+;; C-c C-r     nil                           ejc-sql-conf.el
+;; C-M-f       nil                           ejc-sql-conf.el
 
 (provide 'key-bindings)
 

@@ -42,14 +42,16 @@
 
 (defvar k/ejc-org-mode-keymap nil
   "`ejc-sql-mode-keymap' for `org-mode' buffers, built on loading ejc-sql.
-Lacks `C-c C-c' and `C-c C-r', leaving them to `org-mode-map'.")
+Lacks `C-c C-c' and `C-c C-r', leaving them to `org-mode-map', and
+`C-M-f', leaving it to the global `consult-ripgrep'.")
 
 ;; Enable in `org-mode' too, so `ejc-keymap-prefix' commands
 ;; (e.g. `C-c e c' - `ejc-connect') are at hand for SQL snippets.
 ;; Minor mode maps take precedence over `org-mode-map', so there
 ;; `ejc-sql-mode' gets `k/ejc-org-mode-keymap' instead: `C-c C-c' stays
 ;; `k/org-send-at-point' (evaluating SQL blocks with ejc-sql through org-babel)
-;; and `C-c C-r' stays `verb-command-map'.
+;; and `C-c C-r' stays `verb-command-map'; `C-M-f' stays `consult-ripgrep'
+;; (`C-M-S-f' still moves to the next SQL statement, marking it).
 (defun k/ejc-org-mode-hook ()
   (ejc-sql-mode t)
   (when k/ejc-org-mode-keymap
@@ -109,6 +111,7 @@ Lacks `C-c C-c' and `C-c C-r', leaving them to `org-mode-map'.")
   (setq k/ejc-org-mode-keymap (copy-keymap ejc-sql-mode-keymap))
   (keymap-unset k/ejc-org-mode-keymap "C-c C-c" t)
   (keymap-unset k/ejc-org-mode-keymap "C-c C-r" t)
+  (keymap-unset k/ejc-org-mode-keymap "C-M-f" t)
   (global-set-key (kbd "C-M-<next>") (lambda ()
                                        (interactive)
                                        (if (equal (buffer-name)
