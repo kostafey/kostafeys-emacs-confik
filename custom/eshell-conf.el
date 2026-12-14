@@ -199,6 +199,46 @@ Only when git writes to the eshell buffer, see `k/eshell-output-to-buffer-p'."
     (throw 'eshell-replace-command (eshell-parse-command "*grep" (cons "-F" args)))))
 
 ;;------------------------------------------------------------
+;; whereis
+;;
+;; Windows has no whereis; there PowerShell's Get-Command tells where a
+;; command is.  The names are passed to it as single-quoted strings, so
+;; that PowerShell takes them literally.  The PATH Emacs hands to
+;; PowerShell has slashes, so the paths it tells have them too; they are
+;; turned into backslashes, as PowerShell run on its own shows.
+;;
+;; whereis is replaced by that command from `eshell-named-command-hook',
+;; as an alias would be.  Not from an `eshell/whereis' function: the
+;; command a Lisp function hands over is not waited for, and its output
+;; lands after the next prompt.  Nor may such a function exist next to
+;; the hook: eshell then runs whereis as a Lisp command, where nothing
+;; catches the `eshell-replace-command' thrown by the hook.
+
+(defun k/eshell-whereis (command args)
+  "Run whereis COMMAND as (gcm ARGS).Path in PowerShell, on Windows."
+  (when (and (eq system-type 'windows-nt)
+             (equal command "whereis"))
+    (throw 'eshell-replace-command
+           (eshell-parse-command
+            "*powershell"
+            (list "-NoProfile" "-NonInteractive" "-Command"
+                  (format "(gcm %s).Path -replace '/', '\\'"
+                          (mapconcat
+                           (lambda (arg)
+                             (concat "'" (string-replace
+                                          "'" "''" (format "%s" arg))
+                                     "'"))
+                           args ",")))))))
+
+(put 'k/eshell-whereis 'eshell-which-function
+     (lambda (command)
+       (when (and (eq system-type 'windows-nt)
+                  (equal command "whereis"))
+         "whereis is (gcm ARGS).Path in PowerShell, see `k/eshell-whereis'")))
+
+(add-hook 'eshell-named-command-hook #'k/eshell-whereis)
+
+;;------------------------------------------------------------
 ;; Emacs mode: arrows move by lines, as `ghostel-emacs-mode' does
 ;;
 ;; `eshell-hist-mode' binds <up> and <down> to the input history, and a
