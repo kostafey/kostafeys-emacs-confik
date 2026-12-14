@@ -27,9 +27,8 @@
 ;; and sorts by fzf score across all groups, which lifts a file above a
 ;; buffer whenever the file scores higher.  Only the `multi-category' of
 ;; `consult--multi' gets `orderless'; elsewhere fussy and fzf-native stay.
-;; The `completion-category-overrides' entry for it is added after
-;; `fussy-setup-fzf' in `completition-corfu-conf.el', since `fussy-setup'
-;; replaces the whole list.
+;; `fussy-setup' sets only the categories `fussy' handles, so this entry
+;; survives it.
 (use-package orderless
   :straight '(orderless
               :type git :host github
@@ -39,7 +38,9 @@
   (setq orderless-matching-styles '(orderless-literal orderless-flex)
         ;; Highlight matches the way `fussy' does, with the face the theme
         ;; styles, not the bold blue `orderless-match-face-N'.
-        orderless-match-faces [completions-common-part]))
+        orderless-match-faces [completions-common-part])
+  (add-to-list 'completion-category-overrides
+               '(multi-category (styles orderless basic))))
 
 ;; Configure directory extension.
 (use-package vertico-directory
