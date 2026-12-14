@@ -15,8 +15,34 @@
         (kill-buffer buffer)
         (message "File '%s' successfully removed" filename)))))
 
-;; Old names of `rename-visited-file', for M-x.
-(defalias 'rename-file-of-buffer #'rename-visited-file)
+(defun rename-file-of-buffer (new-name)
+  "Rename the file visited by the current buffer, and the buffer, to NEW-NAME.
+Interactively, prompt with the file name, without its directory, to
+edit.  A relative NEW-NAME stays in the directory of the file.  Refuse
+when another buffer already has that name; ask before replacing an
+existing file.  To move the file elsewhere, see `rename-visited-file'."
+  (interactive
+   (progn
+     (unless buffer-file-name
+       (user-error "Buffer `%s' is not visiting a file" (buffer-name)))
+     (list (read-string "New name: "
+                        (file-name-nondirectory buffer-file-name)))))
+  (unless buffer-file-name
+    (user-error "Buffer `%s' is not visiting a file" (buffer-name)))
+  (let* ((new-file (expand-file-name new-name
+                                     (file-name-directory buffer-file-name)))
+         (other (get-buffer (file-name-nondirectory new-file))))
+    (cond
+     ((string= new-file buffer-file-name)
+      (message "File name unchanged"))
+     ((and other (not (eq other (current-buffer))))
+      (user-error "A buffer named `%s' already exists" (buffer-name other)))
+     (t
+      (when (file-exists-p buffer-file-name)
+        (rename-file buffer-file-name new-file 1))
+      (set-visited-file-name new-file nil t)))))
+
+;; Old name of `rename-visited-file', for M-x.
 (defalias 'move-buffer-file #'rename-visited-file)
 
 (defun k/rename-buffer (newname &optional unique)
