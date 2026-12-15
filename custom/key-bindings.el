@@ -210,9 +210,13 @@
 ;; C-x p m     ghostel-project               ghostel-conf.el
 ;; C-x p M     ghostel-project-list-buffers  ghostel-conf.el
 ;; In ghostel-semi-char-mode
+;; C-x C-e     ghostel-emacs-mode            ghostel-conf.el
+;; C-M-a       nil                           ghostel-conf.el, global prefix
 ;; M-`         k/outline-side                ide.el
 ;; M-/         k/dirvish-side                dired-conf.el
 ;; M-<escape>  k/dirvish-side                dired-conf.el
+;; In ghostel copy and Emacs modes
+;; <escape>    ghostel-readonly-exit         ghostel-conf.el
 ;;   cheat sheet, input modes bound by ghostel itself:
 ;; C-c C-e     ghostel-emacs-mode            read-only, terminal live
 ;; C-c C-t     ghostel-copy-mode             read-only, terminal frozen

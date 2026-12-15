@@ -144,6 +144,7 @@ forwarding to pick the text up."
          ("M-w"  . get-vc-status)
          ("M-W"  . k/multi-magit-project-status)
          ("C-k"  . k/ghostel-send-C-k-and-kill)
+         ("C-x C-e" . ghostel-emacs-mode)
          ;; `ghostel-mode-map' sends C-g on to the program, and Claude Code
          ;; answers ^G by opening the prompt in $EDITOR -- a window outside
          ;; Emacs, with the session parked on "Save and close editor to
@@ -159,6 +160,9 @@ forwarding to pick the text up."
          ("M-<down>"   . windmove-down)
          ;; Use the global `mirror-window' binding instead of typing M-m.
          ("M-m"        . nil)
+         ;; The global C-M-a prefix (Claude Code, gptel, align) instead of
+         ;; sending C-M-a to the program.
+         ("C-M-a"      . nil)
          ("C-<prior>"  . previous-buffer)
          ("C-<next>"   . next-buffer)
          ;; Scrolling with the keys `basic-keys' gives it everywhere else:
@@ -202,6 +206,9 @@ forwarding to pick the text up."
          :map ghostel-readonly-mode-map
          ("C-<up>"        . k/ghostel-scroll-backward)
          ("C-<down>"      . k/ghostel-scroll-forward)
+         ;; Out of copy and Emacs modes.  Not in semi-char mode: there
+         ;; Esc belongs to the program.
+         ("<escape>"      . ghostel-readonly-exit)
          :map project-prefix-map
          ("m" . ghostel-project)
          ("M" . ghostel-project-list-buffers))
