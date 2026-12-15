@@ -212,7 +212,7 @@
 ;; In ghostel-semi-char-mode
 ;; C-x C-e     ghostel-emacs-mode            ghostel-conf.el
 ;; C-x o       k/ghostel-send-C-x-o          ghostel-conf.el, to the program
-;; C-M-a       nil                           ghostel-conf.el, global prefix
+;; C-M-a       nil                           ghostel-conf.el, global menu
 ;; M-`         k/outline-side                ide.el
 ;; M-/         k/dirvish-side                dired-conf.el
 ;; M-<escape>  k/dirvish-side                dired-conf.el
@@ -225,6 +225,11 @@
 ;; C-c M-d     ghostel-char-mode             every key to the program
 ;; M-RET       ghostel-semi-char-mode        leave char mode
 ;; q           ghostel-readonly-exit         leave copy or Emacs mode
+
+;;----------------------------------------------------------------------
+;; C-M-a, a menu of the keys of k/tools-map: C-M-a KEY below
+;; C-M-a       k/tools-menu                  tools-menu-conf.el
+;; C-M-a q     transient-quit-one            tools-menu-conf.el, closes the menu
 
 ;;----------------------------------------------------------------------
 ;; Claude Code
@@ -260,7 +265,6 @@
 ;; C-M-a b     k/gptel-add-file              llm-conf.el
 ;; C-M-a s     gptel-send                    llm-conf.el
 ;; C-M-a m     gptel-menu                    llm-conf.el
-;; C-M-a q     gptel-context-quit            llm-conf.el
 ;; C-M-a l     k/gptel-context-print         llm-conf.el
 ;; C-M-a r     gptel-context-remove-all      llm-conf.el
 ;; C-M-a x     k/gptel-minibuffer            llm-conf.el
@@ -333,7 +337,7 @@
 ;; and tsx-ts-mode
 ;; C-c C-c     k/npm-mode-build              js-conf.el
 
-;; In rst-mode, unbound to leave the global C-M-a prefix
+;; In rst-mode, unbound to leave the global C-M-a menu
 ;; C-M-a       nil                           text-modes-conf.el
 ;; In tex-mode and latex-mode, unbound to leave the global command
 ;; C-j         nil                           text-modes-conf.el

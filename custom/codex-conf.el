@@ -16,8 +16,8 @@
 (defalias 'k/codex-send-region #'codex-ide-send-region)
 (defalias 'k/codex-insert-newline #'codex-ide-insert-newline)
 
-(global-set-key (kbd "C-M-a j") #'k/codex)
-(global-set-key (kbd "C-M-a J") #'k/codex-send-region)
+(define-key k/tools-map (kbd "j") #'k/codex)
+(define-key k/tools-map (kbd "J") #'k/codex-send-region)
 
 (provide 'codex-conf)
 ;;; codex-conf.el ends here

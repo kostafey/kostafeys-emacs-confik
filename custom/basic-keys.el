@@ -198,6 +198,14 @@
 (global-set-key (kbd "C-c b") 'bookmark-delete)
 
 ;;-------------------------------------------------------------------
+;; C-M-a
+;;
+(defvar k/tools-map (make-sparse-keymap)
+  "Keymap of C-M-a: text tools from this file, the coding agents and
+gptel from their own modules.  `tools-menu-conf' shows it as a menu.")
+(global-set-key (kbd "C-M-a") k/tools-map)
+
+;;-------------------------------------------------------------------
 ;; Search & replace
 ;;
 (global-unset-key (kbd "C-f"))
@@ -207,9 +215,8 @@
 
 (global-set-key (kbd "C-c M-R") 'replace-regexp)
 (global-set-key (kbd "M-R") 'query-replace)
-(global-unset-key (kbd "C-M-a"))
-(global-set-key (kbd "C-M-a k") 'keep-lines)
-(global-set-key (kbd "C-M-a f") 'flush-lines)
+(define-key k/tools-map (kbd "k") 'keep-lines)
+(define-key k/tools-map (kbd "f") 'flush-lines)
 
 (defun k/isearch-key (key)
   (isearch-done)
@@ -316,7 +323,7 @@
 ;;-------------------------------------------------------------------
 ;; Rectangle operations
 
-(global-set-key (kbd "C-M-a n") 'rectangle-number-lines)
+(define-key k/tools-map (kbd "n") 'rectangle-number-lines)
 ;(global-set-key (kbd "M-u") 'cua-upcase-rectangle) - default
 
 ;;-------------------------------------------------------------------
@@ -325,14 +332,14 @@
 (global-set-key (kbd "C-S-<up>") 'toggle-letter-case)
 (global-set-key (kbd "C-S-<down>") 'toggle-date-or-camelcase-underscores)
 
-(global-set-key (kbd "C-M-a d") 'downcase-region)
-(global-set-key (kbd "C-M-a u") 'upcase-region)
+(define-key k/tools-map (kbd "d") 'downcase-region)
+(define-key k/tools-map (kbd "u") 'upcase-region)
 
 ;;-----------------------------------------------------------------------------
 ;; Region & misc operations
-(global-set-key (kbd "C-M-a :") 'align-by-column)
-(global-set-key (kbd "C-M-a '") 'align-by-quote)
-(global-set-key (kbd "C-M-a a") 'align-regexp)
+(define-key k/tools-map (kbd ":") 'align-by-column)
+(define-key k/tools-map (kbd "'") 'align-by-quote)
+(define-key k/tools-map (kbd "a") 'align-regexp)
 
 (global-set-key (kbd "C-`") 'u:en/ru-recode-region)
 
@@ -394,8 +401,11 @@
 
 ;;-------------------------------------------------------------------
 ;; buffers shortcuts
-(global-set-key (kbd "C-M-a e")
-                #'(lambda () (interactive) (find-file "~/.emacs.d/init.el")))
+(defun k/find-init-file ()
+  "Visit init.el of this configuration."
+  (interactive)
+  (find-file "~/.emacs.d/init.el"))
+(define-key k/tools-map (kbd "e") #'k/find-init-file)
 (global-set-key (kbd "C-x m")
                 #'(lambda () (interactive) (switch-to-buffer "*Messages*")))
 

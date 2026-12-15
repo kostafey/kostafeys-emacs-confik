@@ -524,10 +524,11 @@ transcript of the project."
                      :branch "develop"
                      :remote "origin"))
   :bind (("C-c C-'" . claude-code-ide-menu)
-         ("C-M-a c" . k/claude-code-ide)
-         ("C-M-a M-c" . claude-code-ide)
-         ("C-M-a C" . k/claude-code-ide-send-region)
-         ("C-M-a t" . k/claude-transcript))
+         :map k/tools-map
+         ("c"   . k/claude-code-ide)
+         ("M-c" . claude-code-ide)
+         ("C"   . k/claude-code-ide-send-region)
+         ("t"   . k/claude-transcript))
   :config
   ;; Of the three backends (vterm, eat, ghostel) this one renders the Claude
   ;; Code TUI with the fewest artifacts.  It wants the bundled xterm-ghostty

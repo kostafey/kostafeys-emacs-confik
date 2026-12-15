@@ -76,6 +76,11 @@
      (t
       "Unknown"))))
 
+;; gptel defines it in gptel-context.el, with no autoload cookie: the
+;; autoload `:bind' would make points at gptel.el, which does not load
+;; that file.
+(autoload 'gptel-context-remove-all "gptel-context" nil t)
+
 (use-package gptel
   :straight 'gptel
   :config (progn
@@ -371,14 +376,14 @@ The suggestion is shown inline; \\[k/llm-suggest-accept] inserts it."
                 (message "Querying %s for a suggestion..."
                          (gptel-backend-name gptel-backend)))))
 
-  :bind (("M-C-a b" . k/gptel-add-file)
-         ("M-C-a s" . gptel-send)
-         ("M-C-a m" . gptel-menu)
-         ("M-C-a q" . gptel-context-quit)
-         ("M-C-a l" . k/gptel-context-print)
-         ("M-C-a r" . gptel-context-remove-all)
-         ("M-C-a x" . k/gptel-minibuffer)
-         ("M-C-a w" . k/gptel-rewrite)
-         ("M-C-a i" . k/llm-suggest)))
+  :bind (:map k/tools-map
+         ("b" . k/gptel-add-file)
+         ("s" . gptel-send)
+         ("m" . gptel-menu)
+         ("l" . k/gptel-context-print)
+         ("r" . gptel-context-remove-all)
+         ("x" . k/gptel-minibuffer)
+         ("w" . k/gptel-rewrite)
+         ("i" . k/llm-suggest)))
 
 (provide 'llm-conf)

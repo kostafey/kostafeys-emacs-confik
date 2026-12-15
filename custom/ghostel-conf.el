@@ -163,7 +163,7 @@ forwarding to pick the text up."
          ("M-<down>"   . windmove-down)
          ;; Use the global `mirror-window' binding instead of typing M-m.
          ("M-m"        . nil)
-         ;; The global C-M-a prefix (Claude Code, gptel, align) instead of
+         ;; The global C-M-a menu (Claude Code, gptel, align) instead of
          ;; sending C-M-a to the program.
          ("C-M-a"      . nil)
          ("C-<prior>"  . previous-buffer)

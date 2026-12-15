@@ -4,8 +4,8 @@
 (autoload 'pi-ide "pi-ide" nil t)
 (autoload 'pi-ide-send-region "pi-ide" nil t)
 
-(global-set-key (kbd "C-M-a p") #'pi-ide)
-(global-set-key (kbd "C-M-a P") #'pi-ide-send-region)
+(define-key k/tools-map (kbd "p") #'pi-ide)
+(define-key k/tools-map (kbd "P") #'pi-ide-send-region)
 
 (provide 'pi-conf)
 ;;; pi-conf.el ends here

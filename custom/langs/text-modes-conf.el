@@ -158,7 +158,7 @@ Unlike `sgml-font-lock-keywords', it does not set the text inside <b>,
                 ("\\.rst$" . rst-mode)
                 ("\\.rest$" . rst-mode)) auto-mode-alist))
 
-;; C-M-a is a global prefix, not `rst-backward-section'.
+;; C-M-a is the global menu, not `rst-backward-section'.
 (with-eval-after-load 'rst
   (define-key rst-mode-map (kbd "C-M-a") nil))
 
