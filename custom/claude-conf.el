@@ -273,6 +273,241 @@ claude-code-ide: without it, no instance can be running."
   "Submit TEXT as a prompt to the Claude Code instance SESSION."
   (claude-code-ide-send-prompt text session))
 
+;; The whole conversation of a session, as text to search.
+;;
+;; Claude Code draws on the alternate screen, so its terminal buffer holds the
+;; visible grid and nothing more: `isearch' there finds only what is on
+;; screen, and nothing can move the TUI to a match anyway.  The CLI writes the
+;; conversation to ~/.claude/projects/<dir>/<session-id>.jsonl as it goes;
+;; rendered into an org buffer, that is something to search, fold and copy
+;; from.  The JSONL holds far more than the conversation -- API requests, file
+;; snapshots, mode changes, thinking -- and only the prompts, the replies and
+;; one line per tool call are kept.
+
+(defun k/claude-transcript--config-dir ()
+  "Return the Claude Code configuration directory.
+On Windows it is under USERPROFILE, which is not where `~' leads when
+HOME is set elsewhere."
+  (file-name-as-directory
+   (or (getenv "CLAUDE_CONFIG_DIR")
+       (expand-file-name ".claude"
+                         (or (and (eq system-type 'windows-nt)
+                                  (getenv "USERPROFILE"))
+                             "~")))))
+
+(defun k/claude-transcript--sessions (directory)
+  "Return the sessions `claude agents' lists in DIRECTORY and below.
+Each is an alist with `sessionId', `name' and `startedAt'; the
+background sessions carry the `sessionId' too.  The terminal backend runs
+no Emacs process, so there is no pid to tell the session of a given
+buffer by."
+  (with-temp-buffer
+    (let ((default-directory directory))
+      (when (eq 0 (ignore-errors
+                    (process-file (or (bound-and-true-p claude-code-ide-cli-path)
+                                      "claude")
+                                  nil t nil "agents" "--json" "--cwd"
+                                  (file-local-name
+                                   (directory-file-name directory)))))
+        (goto-char (point-min))
+        (seq-filter (lambda (session) (alist-get 'sessionId session))
+                    (ignore-errors
+                      (json-parse-buffer :object-type 'alist
+                                         :array-type 'list)))))))
+
+(defun k/claude-transcript--newest-file (directory)
+  "Return the newest transcript of DIRECTORY, or nil.
+The CLI names the directory of a project's transcripts after its path,
+every character but a letter or a digit replaced with a dash."
+  (let ((dir (expand-file-name
+              (replace-regexp-in-string
+               "[^[:alnum:]]" "-"
+               (directory-file-name (expand-file-name directory)))
+              (expand-file-name "projects" (k/claude-transcript--config-dir)))))
+    (car (sort (file-expand-wildcards (expand-file-name "*.jsonl" dir))
+               #'file-newer-than-file-p))))
+
+(defun k/claude-transcript--file (directory)
+  "Return (FILE . NAME), the transcript to show for DIRECTORY.
+The running session there, asked which when there are several; with
+none running, the newest transcript of DIRECTORY."
+  (let* ((sessions (k/claude-transcript--sessions directory))
+         (session
+          (if (cdr sessions)
+              (let ((choices
+                     (mapcar (lambda (s)
+                               (cons (or (alist-get 'name s)
+                                         (alist-get 'sessionId s))
+                                     s))
+                             sessions)))
+                (cdr (assoc (completing-read "Session: " choices nil t)
+                            choices)))
+            (car sessions)))
+         (file (when session
+                 (car (file-expand-wildcards
+                       (expand-file-name
+                        (format "projects/*/%s.jsonl"
+                                (alist-get 'sessionId session))
+                        (k/claude-transcript--config-dir)))))))
+    (if file
+        (cons file (or (alist-get 'name session)
+                       (file-name-base file)))
+      (let ((file (k/claude-transcript--newest-file directory)))
+        (unless file
+          (user-error "No Claude Code transcript for %s" directory))
+        (cons file (file-name-base file))))))
+
+(defun k/claude-transcript--tool-line (block)
+  "Return the one line that stands for the tool call BLOCK."
+  (let* ((input (alist-get 'input block))
+         (arg (seq-some (lambda (key) (alist-get key input))
+                        '(file_path command pattern description
+                          url query code prompt))))
+    (format "- [%s]%s" (alist-get 'name block)
+            (if (stringp arg)
+                (concat " " (truncate-string-to-width
+                             (car (split-string arg "\n")) 100 nil nil "…"))
+              ""))))
+
+(defun k/claude-transcript--entry (entry)
+  "Return (ROLE . PARTS) for the transcript line ENTRY, or nil.
+ROLE is `user' or `claude'; PARTS are strings, a text or a tool line.
+Meta entries, side chains and messages the CLI injects in tags --
+system reminders, task notifications, slash command output -- are
+not part of the conversation."
+  (let ((type (alist-get 'type entry))
+        (content (alist-get 'content (alist-get 'message entry))))
+    (when (and (member type '("user" "assistant"))
+               (not (alist-get 'isMeta entry))
+               (not (alist-get 'isSidechain entry)))
+      (let ((parts
+             (if (stringp content)
+                 (list content)
+               (delq nil
+                     (mapcar
+                      (lambda (block)
+                        (pcase (alist-get 'type block)
+                          ("text" (alist-get 'text block))
+                          ("tool_use" (k/claude-transcript--tool-line block))))
+                      content)))))
+        (setq parts (seq-remove
+                     (lambda (part)
+                       (or (string-blank-p part)
+                           (and (equal type "user")
+                                (string-match-p "\\`<[-a-z]+>" part))))
+                     parts))
+        (when parts
+          (cons (if (equal type "user") 'user 'claude) parts))))))
+
+(defun k/claude-transcript--render (file)
+  "Insert the conversation of the transcript FILE at point.
+A prompt is a top heading, with its time and first line; the replies
+to it are one subheading under it."
+  (let ((entries nil)
+        (last-role nil)
+        (last-tool nil)
+        (fresh nil))
+    (with-temp-buffer
+      (let ((coding-system-for-read 'utf-8))
+        (insert-file-contents file))
+      (goto-char (point-min))
+      (while (not (eobp))
+        (let ((line (buffer-substring-no-properties
+                     (point) (line-end-position))))
+          (when-let* ((entry (ignore-errors
+                               (json-parse-string line
+                                                  :object-type 'alist
+                                                  :array-type 'list
+                                                  :null-object nil
+                                                  :false-object nil))))
+            (push entry entries)))
+        (forward-line 1)))
+    (dolist (entry (nreverse entries))
+      (when-let* ((item (k/claude-transcript--entry entry)))
+        (let ((role (car item)))
+          (cond
+           ((eq role 'user)
+            (let ((time (alist-get 'timestamp entry))
+                  (text (org-escape-code-in-string
+                         (string-join (cdr item) "\n\n"))))
+              (unless (bobp) (insert "\n"))
+              (insert (format "* %s%s\n"
+                              (if time
+                                  (format-time-string
+                                   "%Y-%m-%d %H:%M " (date-to-time time))
+                                "")
+                              (truncate-string-to-width
+                               (car (split-string text "\n")) 70 nil nil "…"))
+                      text "\n")))
+           (t
+            (unless (eq last-role 'claude)
+              (insert "\n** Claude\n")
+              (setq fresh t))
+            ;; Tool lines run together as one list; a text stands apart.
+            (dolist (part (cdr item))
+              (let ((tool (string-prefix-p "- [" part)))
+                (unless (or fresh (and tool last-tool))
+                  (insert "\n"))
+                (insert (if tool part (org-escape-code-in-string part)) "\n")
+                (setq last-tool tool
+                      fresh nil)))))
+          (setq last-role role)
+          (when (eq role 'user) (setq last-tool nil)))))))
+
+(defvar-local k/claude-transcript--source nil
+  "The transcript file the buffer shows.")
+
+(defun k/claude-transcript-revert (&rest _)
+  "Read the transcript again: the session goes on writing it."
+  (let ((inhibit-read-only t)
+        (line (line-number-at-pos))
+        (at-end (eobp)))
+    (erase-buffer)
+    (k/claude-transcript--render k/claude-transcript--source)
+    (if at-end
+        (goto-char (point-max))
+      (goto-char (point-min))
+      (forward-line (1- line)))))
+
+(defun k/claude-transcript-refresh ()
+  "Read the transcript again and say so."
+  (interactive)
+  (revert-buffer)
+  (message "Transcript updated"))
+
+(defvar-keymap k/claude-transcript-mode-map
+  "g" #'k/claude-transcript-refresh
+  "q" #'quit-window)
+
+(define-minor-mode k/claude-transcript-mode
+  "Read-only view of a Claude Code transcript; \\`g' reads it again."
+  :keymap k/claude-transcript-mode-map
+  (setq-local revert-buffer-function #'k/claude-transcript-revert)
+  (setq buffer-read-only t))
+
+(defun k/claude-transcript ()
+  "Show the conversation of this project's Claude Code session.
+In an org buffer of its own, to search with `isearch' or `consult-line'
+and to fold by prompt.  The session is the one running for the project,
+asked which when there are several; with none running, the newest
+transcript of the project."
+  (interactive)
+  (require 'org)
+  (let* ((directory (k/project-root))
+         (source (k/claude-transcript--file directory))
+         (buffer (get-buffer-create
+                  (format "*claude-transcript: %s*" (cdr source)))))
+    (with-current-buffer buffer
+      (unless (derived-mode-p 'org-mode)
+        (org-mode))
+      (setq k/claude-transcript--source (car source))
+      (k/claude-transcript-mode 1)
+      (let ((inhibit-read-only t))
+        (erase-buffer)
+        (k/claude-transcript--render (car source)))
+      (goto-char (point-max)))
+    (pop-to-buffer buffer)))
+
 (use-package claude-code-ide
   :straight `(claude-code-ide
               :type git :host nil
@@ -291,7 +526,8 @@ claude-code-ide: without it, no instance can be running."
   :bind (("C-c C-'" . claude-code-ide-menu)
          ("C-M-a c" . k/claude-code-ide)
          ("C-M-a M-c" . claude-code-ide)
-         ("C-M-a C" . k/claude-code-ide-send-region))
+         ("C-M-a C" . k/claude-code-ide-send-region)
+         ("C-M-a t" . k/claude-transcript))
   :config
   ;; Of the three backends (vterm, eat, ghostel) this one renders the Claude
   ;; Code TUI with the fewest artifacts.  It wants the bundled xterm-ghostty
