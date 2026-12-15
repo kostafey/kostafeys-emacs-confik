@@ -145,6 +145,9 @@ forwarding to pick the text up."
          ("M-W"  . k/multi-magit-project-status)
          ("C-k"  . k/ghostel-send-C-k-and-kill)
          ("C-x C-e" . ghostel-emacs-mode)
+         ;; To the program, not `other-window': C-x is in
+         ;; `ghostel-keymap-exceptions', so the whole prefix would go to Emacs.
+         ("C-x o"   . k/ghostel-send-C-x-o)
          ;; `ghostel-mode-map' sends C-g on to the program, and Claude Code
          ;; answers ^G by opening the prompt in $EDITOR -- a window outside
          ;; Emacs, with the session parked on "Save and close editor to
@@ -300,6 +303,12 @@ Like normal Emacs `C-k'.  Kill to end of line and put content in kill-ring."
     (interactive)
     (kill-ring-save (point) (line-end-position))
     (ghostel-send-key "k" "ctrl"))
+
+  (defun k/ghostel-send-C-x-o ()
+    "Send `C-x o' to the program instead of switching windows."
+    (interactive)
+    (ghostel-send-key "x" "ctrl")
+    (ghostel-send-key "o"))
 
   ;; Scrolling with C-<up> / C-<down>, the keys `basic-keys' gives it
   ;; everywhere else.
