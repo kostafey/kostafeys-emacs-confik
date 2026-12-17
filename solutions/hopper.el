@@ -47,6 +47,50 @@ to the position there with `xref-go-back'.")
 
 (require 'cider nil 'noerror)
 
+;; Let-bound by `hop-org-open', which runs once Org is loaded.
+(defvar org-link-frame-setup)
+
+(defun hop-org-open ()
+  "Follow the Org link, timestamp, footnote or other thing at point.
+It is followed with `org-open-at-point', in the selected window: a file
+opens there and not in the other window, as the default
+`org-link-frame-setup' has it.  A jump to another place in the current
+buffer shows that buffer in the selected window when that window shows
+another one, as `hop-at-point-other-window' leaves it."
+  (let ((buffer (current-buffer))
+        (org-link-frame-setup (cons '(file . find-file) org-link-frame-setup)))
+    (org-open-at-point)
+    (when (and (eq (current-buffer) buffer)
+               (not (eq (window-buffer) buffer)))
+      (let ((target (point)))
+        (switch-to-buffer buffer nil t)
+        (set-window-point nil target)))))
+
+(defconst hop-org-open-types
+  '(citation citation-reference clock comment comment-block
+             footnote-definition footnote-reference inline-src-block keyword
+             link node-property planning src-block timestamp)
+  "The Org elements `org-open-at-point' follows, headlines left out.
+Its own list has headlines too, and every bit of text in an entry has
+one above it, so there it offers the links of the whole entry.")
+
+(defun hop-org-at-point ()
+  "Follow the Org thing at point, or find the definition of the word there.
+A link, a timestamp, a footnote, a heading line and the other things
+`org-open-at-point' follows are followed with `hop-org-open'.  A word in
+body text, or a place where Org finds nothing to follow, goes to
+`hop-default-tag'."
+  (let ((context (org-element-context)))
+    (cond
+     ((eq (org-element-type context) 'link)
+      (hop-org-open))
+     ((or (org-at-heading-p)
+          (org-element-lineage context hop-org-open-types t))
+      (condition-case nil
+          (hop-org-open)
+        (user-error (hop-default-tag))))
+     (t (hop-default-tag)))))
+
 (defun hop--goto-file-location (arg)
   (let ((splitted-path (s-split ":" arg)))
     (cl-multiple-value-bind (path line)
@@ -147,12 +191,10 @@ to the position there with `xref-go-back'.")
              ((equal 'shell-mode mode) (hop-goto-file-location point))
              ;; markdown-mode
              ((equal 'markdown-mode mode) (hop-url-in-markdown point))
-             ;; org-mode: follow [[file:...]] and other links; elsewhere
-             ;; fall back to tags like any other mode
+             ;; org-mode: follow links, timestamps, footnotes and the
+             ;; like; in body text fall back to tags like any other mode
              ((provided-mode-derived-p mode 'org-mode)
-              (if (eq (org-element-type (org-element-context)) 'link)
-                  (org-open-at-point)
-                (hop-default-tag)))
+              (hop-org-at-point))
              ;; ejc-sql-mode
              ((equal 'ejc-sql-mode mode)
               (apply 'ejc-describe-entity
@@ -199,13 +241,17 @@ selected window stays selected, and a window split for it is deleted."
          (other-point (window-point other)))
     (select-window other)
     ;; `hop-at-point' reads the entity in BUFFER and shows its definition
-    ;; in the selected window.
+    ;; in the selected window.  When that window shows BUFFER too,
+    ;; selecting it moved point to the window's own position.
     (set-buffer buffer)
+    (goto-char point)
     (hop-at-point point)
     (if (and (eq (selected-window) other)
              (eq (window-buffer other) other-buffer)
-             (= (window-point other) other-point))
+             (= (window-point other)
+                (if (eq other-buffer buffer) point other-point)))
         (progn
+          (set-window-point other other-point)
           (select-window origin)
           (when split
             (delete-window other)))

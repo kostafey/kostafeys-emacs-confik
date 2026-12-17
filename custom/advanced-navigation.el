@@ -11,6 +11,11 @@
   :bind (("C-M-d" . hop-at-point)
          ("C-x d" . hop-at-point-other-window)))
 
+;; basic-keys binds C-x d to `org-open-at-point' in Org; take it back, so a
+;; link opens in the other window and C-w there returns here.
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-x d") #'hop-at-point-other-window))
+
 ;; C-mouse-1 finds the definition of the identifier clicked on.  Not in
 ;; basic-keys: turning the mode on loads xref, which has to be straight's
 ;; copy, not the built-in one (see straight-conf.el).
