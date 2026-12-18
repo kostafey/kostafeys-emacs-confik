@@ -600,16 +600,22 @@ METHOD and PARAMS are passed through untouched."
 ;; Swallow the key where it can do nothing else: with the terminal cursor
 ;; right after the prompt mark and a no-break space, there is no text to its
 ;; left to move over.  The mark is "❯", or ">" where the CLI takes the
-;; terminal for one without Unicode -- which is how it sees Windows.
+;; terminal for one without Unicode -- which is how it sees Windows.  An
+;; editor selection shared with Claude puts a "[⧉ n lines selected]" pill
+;; between the mark and the cursor; the pill is no text of the prompt, so
+;; the prompt counts as empty all the same.
 (defun k/ghostel-claude-left ()
   "Send <left> to the terminal, unless at the start of a Claude Code prompt."
   (interactive)
   (if (and ghostel--cursor-char-pos
-           (member (save-excursion
-                     (goto-char ghostel--cursor-char-pos)
-                     (buffer-substring-no-properties (line-beginning-position)
-                                                     (point)))
-                   '("❯ " "> ")))
+           (string-match-p
+            (rx bos (any "❯>") ?\u00a0
+                (? "[⧉ " (+ (not (any "]\n"))) "]" (? (any " \u00a0")))
+                eos)
+            (save-excursion
+              (goto-char ghostel--cursor-char-pos)
+              (buffer-substring-no-properties (line-beginning-position)
+                                              (point)))))
       (message "Left arrow ignored: it opens the agents view here")
     (ghostel--send-event)))
 
