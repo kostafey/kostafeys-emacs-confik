@@ -21,26 +21,34 @@
           read-buffer-completion-ignore-case t
           completion-ignore-case t)))
 
-;; `orderless' filters without sorting, so `consult-buffer' keeps its
-;; sources in order: open buffers above recent files.  `fussy' (see
-;; `completition-corfu-conf.el') puts itself first in `completion-styles'
-;; and sorts by fzf score across all groups, which lifts a file above a
-;; buffer whenever the file scores higher.  Only the `multi-category' of
-;; `consult--multi' gets `orderless'; elsewhere fussy and fzf-native stay.
+;; `consult-buffer' and the other `consult--multi' commands filter and
+;; score with `fussy' and fzf-native (see `completition-corfu-conf.el'),
+;; so the best match comes first: a candidate where the typed letters
+;; run together ranks above one where they lie scattered.  `fussy--sort'
+;; orders by score across all groups, and vertico shows the groups in the
+;; order of their first candidates, which would put a recent file above
+;; the open buffers whenever the file scores higher.  So the sorted list
+;; is sorted again, stably, by the index of its source: the groups keep
+;; the order of `consult-buffer-sources', and within each the score
+;; decides.
 ;; `fussy-setup' sets only the categories `fussy' handles, so this entry
 ;; survives it.
-(use-package orderless
-  :straight '(orderless
-              :type git :host github
-              :repo "oantolin/orderless" :branch "master")
-  :demand t
-  :config
-  (setq orderless-matching-styles '(orderless-literal orderless-flex)
-        ;; Highlight matches the way `fussy' does, with the face the theme
-        ;; styles, not the bold blue `orderless-match-face-N'.
-        orderless-match-faces [completions-common-part])
-  (add-to-list 'completion-category-overrides
-               '(multi-category (styles orderless basic))))
+(add-to-list 'completion-category-overrides
+             '(multi-category (styles fussy basic)))
+
+(declare-function consult--tofu-get "consult")
+
+(defun k/fussy-sort-keep-consult-sources (completions)
+  "Group sorted COMPLETIONS of `consult--multi' by source, stably."
+  (if (and completions
+           (get-text-property 0 'multi-category (car completions)))
+      (sort completions
+            (lambda (a b) (< (consult--tofu-get a) (consult--tofu-get b))))
+    completions))
+
+(with-eval-after-load 'fussy
+  (advice-add 'fussy--sort :filter-return
+              #'k/fussy-sort-keep-consult-sources))
 
 ;; Configure directory extension.
 (use-package vertico-directory
