@@ -171,9 +171,10 @@ whose bin directory is on PATH."
 (add-hook 'js-jsx-mode-hook #'eglot-ensure)
 
 ;; TypeScript and TSX: `auto-mode-alist' picks `typescript-ts-mode' and
-;; `tsx-ts-mode' once their grammars are installed, and eglot runs
-;; typescript-language-server for them by default.
-(add-hook 'typescript-ts-base-mode-hook #'eglot-ensure)
+;; `tsx-ts-mode', which offer to install their grammars (tree-sitter-conf).
+;; eglot starts in `tsx-ts-mode' only, with typescript-language-server, the
+;; server it picks for it by default; in `.ts' files it stays off.
+(add-hook 'tsx-ts-mode-hook #'eglot-ensure)
 
 ;;------------------------------------------------------------
 ;; web-mode

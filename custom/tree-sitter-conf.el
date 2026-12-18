@@ -66,6 +66,16 @@
 (when (treesit-language-available-p 'json)
   (add-to-list 'major-mode-remap-alist '(js-json-mode . json-ts-mode)))
 
+;; TypeScript: `.ts' and `.tsx' files go to `typescript-ts-mode-maybe' and
+;; `tsx-ts-mode-maybe', which fall back to `fundamental-mode' while the
+;; grammar is missing, unless `treesit-enabled-modes' names the mode: then
+;; they turn it on, and it offers to install the grammar.  Set directly, not
+;; with `customize-set-variable': the option's :set rewrites
+;; `major-mode-remap-alist' and would drop the remaps above.
+(unless (eq treesit-enabled-modes t)
+  (dolist (mode '(typescript-ts-mode tsx-ts-mode))
+    (add-to-list 'treesit-enabled-modes mode)))
+
 ;; Scala: `scala-ts-mode' brings no grammar recipe, hence the one here.
 ;; Until the grammar is installed (M-x treesit-install-language-grammar RET
 ;; scala), `scala-mode' stays.
