@@ -57,6 +57,8 @@
 ;; Put autosave files (ie #foo#) and backup files (ie foo~) in /tmp/.
 (setq auto-save-file-name-transforms `((".*" ,temporary-file-directory t)))
 (setq backup-directory-alist `((".*" . ,temporary-file-directory)))
+;; Back up hard-linked files (dotfiles) by copying, so saving keeps the link.
+(setq backup-by-copying-when-linked t)
 
 (provide 'history-conf)
 
