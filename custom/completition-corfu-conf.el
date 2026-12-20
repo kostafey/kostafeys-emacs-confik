@@ -55,12 +55,20 @@
    ("<right>" . (lambda () (interactive) (corfu-quit) (forward-char))))
 
   :config
-  ;; In `eshell-mode' RET runs the command as typed, ignoring the popup;
-  ;; a candidate is taken with TAB.  The filter returns nil there, so the
-  ;; key falls through `corfu-map' to `eshell-send-input', and the popup
-  ;; closes once point leaves the completed region.
+  ;; A candidate is taken with TAB.  RET takes one only when it was chosen
+  ;; in the popup (`corfu-next', `corfu-previous', ...); while the
+  ;; preselected first candidate or the prompt is current, RET is a plain
+  ;; new line.  Where the filter returns nil the key falls through
+  ;; `corfu-map' to the major mode's own RET, and the popup closes once
+  ;; point leaves the completed region.  In `eshell-mode' RET always falls
+  ;; through to `eshell-send-input': a candidate chosen in the popup is
+  ;; inserted first (`corfu-preview-current'), and the command runs in the
+  ;; same keystroke.
   (defun k/corfu-ret-filter (cmd)
-    (unless (derived-mode-p 'eshell-mode) cmd))
+    (and (not (derived-mode-p 'eshell-mode))
+         (>= corfu--index 0)
+         (/= corfu--index corfu--preselect)
+         cmd))
   (define-key corfu-map (kbd "RET")
               `(menu-item "" corfu-insert :filter k/corfu-ret-filter)))
 
