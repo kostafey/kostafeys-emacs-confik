@@ -29,6 +29,18 @@
            (find-font (font-spec :family "Segoe UI Emoji")))
   (set-fontset-font t 'emoji "Segoe UI Emoji" nil 'append))
 
+;; Claude Code marks its permission modes with "⏵⏵" (U+23F5) and "⏸"
+;; (U+23F8), and Pi's spinner turns through braille (U+2800..U+28FF):
+;; JetBrains Mono has none of them.  On Linux they come from Noto Sans
+;; Symbols 2, whose line box reaches far below the baseline; ghostel
+;; shrinks a glyph until its font's box fits the row, and draws these at
+;; 7/16 of their size.  JuliaMono's box fits, so they keep theirs.  Void
+;; does not package it: JuliaMono-Medium.ttf from its GitHub releases goes
+;; to ~/.fonts.
+(when (find-font (font-spec :family "JuliaMono"))
+  (dolist (chars '(#x23F5 #x23F8 (#x2800 . #x28FF)))
+    (set-fontset-font t chars "JuliaMono")))
+
 ;; Lookup fonts:
 ;; (font-family-list)
 ;; (find-font (font-spec :name "FiraMono"))
