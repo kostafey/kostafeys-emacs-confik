@@ -211,7 +211,8 @@
 ;; C-x p M     ghostel-project-list-buffers  ghostel-conf.el
 ;; In ghostel-semi-char-mode
 ;; C-x C-e     ghostel-emacs-mode            ghostel-conf.el
-;; C-x o       k/ghostel-send-C-x-o          ghostel-conf.el, to the program
+;; C-x o       k/ghostel-send-C-x-key        ghostel-conf.el, to the program
+;; C-x y       k/ghostel-send-C-x-key        ghostel-conf.el, to the program
 ;; C-M-a       nil                           ghostel-conf.el, global menu
 ;; M-`         k/outline-side                ide.el
 ;; M-/         k/dirvish-side                dired-conf.el
