@@ -249,8 +249,15 @@ ready to type the quote."
   "Insert the last kill as a Markdown quote, filled to `fill-column'.
 The lines of the kill are joined into one paragraph, each line of
 the result starts with \"> \".  A blank line follows the quote, and
-point is left after it."
-  (interactive "*")
+point is left after it.
+In a ghostel buffer leave copy or Emacs mode first, so that the quote
+goes to the program."
+  (interactive)
+  (when (derived-mode-p 'ghostel-mode)
+    (ghostel-readonly-exit))
+  ;; Not `(interactive "*")': that would refuse copy and Emacs modes,
+  ;; which are read-only, before the exit above.
+  (barf-if-buffer-read-only)
   (let ((text (string-trim (current-kill 0)))
         (column fill-column))
     (insert
