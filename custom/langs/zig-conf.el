@@ -32,7 +32,8 @@
 
 ;; ZLS formats with `zig fmt'.
 (with-eval-after-load 'zig-ts-mode
-  (define-key zig-ts-mode-map (kbd "C-c <tab>") #'eglot-format-buffer))
+  (define-key zig-ts-mode-map (kbd "C-c <tab>") #'eglot-format-buffer)
+  (define-key zig-ts-mode-map (kbd "C-c ?") #'k/zig-toggle-inlay-hints))
 
 ;;----------------------------------------------------------------------
 ;; ZLS
@@ -106,6 +107,28 @@ eglot down before updating: a running zls.exe cannot be overwritten."
   (setq-default eglot-workspace-configuration
                 (plist-put (default-value 'eglot-workspace-configuration)
                            :zls '(:semantic_tokens "partial"))))
+
+;; Inlay hints: eglot turns them on in every buffer it manages.
+;; `k/zig-toggle-inlay-hints' switches them in all Zig buffers at once,
+;; and the Zig buffers opened later follow.
+(defvar k/zig-inlay-hints t
+  "Non-nil to show ZLS inlay hints in Zig buffers.")
+
+(defun k/zig-apply-inlay-hints ()
+  "Turn `eglot-inlay-hints-mode' on or off as `k/zig-inlay-hints' says."
+  (when (and (derived-mode-p 'zig-ts-mode) (eglot-managed-p))
+    (eglot-inlay-hints-mode (if k/zig-inlay-hints 1 -1))))
+
+(add-hook 'eglot-managed-mode-hook #'k/zig-apply-inlay-hints)
+
+(defun k/zig-toggle-inlay-hints ()
+  "Show or hide ZLS inlay hints in all Zig buffers."
+  (interactive)
+  (setq k/zig-inlay-hints (not k/zig-inlay-hints))
+  (dolist (buffer (buffer-list))
+    (with-current-buffer buffer
+      (k/zig-apply-inlay-hints)))
+  (message "Zig inlay hints %s" (if k/zig-inlay-hints "on" "off")))
 
 (add-hook 'zig-ts-mode-hook #'eglot-ensure)
 

@@ -325,6 +325,7 @@
 ;; In zig-ts-mode
 ;; C-c C-c     zig-ts-build                  zig-conf.el
 ;; C-c <tab>   eglot-format-buffer           zig-conf.el
+;; C-c ?       k/zig-toggle-inlay-hints      zig-conf.el
 ;; C-c C-r     zig-ts-run                    zig run the buffer
 ;; C-c C-t     zig-ts-test                   zig test the buffer
 ;; C-c C-b C-b zig-ts-build                  zig build
