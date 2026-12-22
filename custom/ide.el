@@ -211,4 +211,28 @@ divider included; `dirvish-side' sets the width of the text area."
 (with-eval-after-load 'ghostel
   (define-key ghostel-semi-char-mode-map (kbd "M-`") #'k/outline-side))
 
+;;-------------------------------------------------------------------
+;; eglot inlay hints
+;;
+;; Turned off, `eglot-inlay-hints-mode' keeps the region it last asked
+;; the server for and the timer about to ask for the next one.  Turned
+;; on again over the same text on screen, it is handed that region
+;; again, takes it as done and shows no hints; the timer, left to run,
+;; paints hints with the mode off.  An eglot bug: the mode drops neither.
+(defvar eglot-inlay-hints-mode)
+(defvar eglot--outstanding-inlay-regions-timer)
+(defvar eglot--outstanding-inlay-hints-region)
+(defvar eglot--outstanding-inlay-hints-last-region)
+
+(defun k/eglot-inlay-hints-forget ()
+  "Drop the pending inlay hint region and timer once the mode is off."
+  (unless eglot-inlay-hints-mode
+    (when eglot--outstanding-inlay-regions-timer
+      (cancel-timer eglot--outstanding-inlay-regions-timer))
+    (setq eglot--outstanding-inlay-regions-timer nil
+          eglot--outstanding-inlay-hints-region (cons nil nil)
+          eglot--outstanding-inlay-hints-last-region nil)))
+
+(add-hook 'eglot-inlay-hints-mode-hook #'k/eglot-inlay-hints-forget)
+
 (provide 'ide)
