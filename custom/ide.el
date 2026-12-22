@@ -218,7 +218,8 @@ divider included; `dirvish-side' sets the width of the text area."
 ;; the server for and the timer about to ask for the next one.  Turned
 ;; on again over the same text on screen, it is handed that region
 ;; again, takes it as done and shows no hints; the timer, left to run,
-;; paints hints with the mode off.  An eglot bug: the mode drops neither.
+;; paints hints with the mode off.  An eglot bug, bug#82512: the mode
+;; drops neither.
 (defvar eglot-inlay-hints-mode)
 (defvar eglot--outstanding-inlay-regions-timer)
 (defvar eglot--outstanding-inlay-hints-region)
