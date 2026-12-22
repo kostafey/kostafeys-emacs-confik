@@ -78,6 +78,7 @@
 (require 'pi-conf)
 (require 'tools-menu-conf)
 (require 'agent-review-conf)
+(require 'communications nil 'noerror)
 
 ;;-------------------------------------------------------------------
 ;; Programming languages configs
