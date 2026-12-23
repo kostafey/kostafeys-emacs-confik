@@ -622,4 +622,158 @@ METHOD and PARAMS are passed through untouched."
 (with-eval-after-load 'ghostel
   (define-key ghostel-semi-char-mode-map (kbd "<left>") #'k/ghostel-claude-left))
 
+;; ----------------------------------------------------------------------
+;; Redo for the prompt.
+;;
+;; The CLI keeps an undo history of its prompt (`C-_', which C-z sends:
+;; `k/ghostel-undo-dwim') but has no redo, and no way to hand the prompt
+;; text to anyone but $EDITOR.  So Emacs keeps the redo itself.  Before each
+;; undo it reads the prompt off the screen and pushes it on a redo stack;
+;; redo clears the prompt and types the text back.  Once a redo has typed
+;; something, the CLI's own history would take that back a keystroke at a
+;; time, so for as long as the chain lasts undo restores the snapshots too.
+;; Any other input ends the chain: both stacks go, as after an edit in any
+;; buffer.
+;;
+;; Reading the prompt.  The CLI draws it as the row with the prompt mark and
+;; a no-break space (see `k/ghostel-claude-left'), then one row per line
+;; indented by two spaces, up to the full-width rule under it; an empty line
+;; is a row of the two spaces or of nothing.  The CLI wraps a long line
+;; itself, at a word boundary, within the terminal width less four columns,
+;; and draws the wrapped part as a row like any other: a wrap tells itself
+;; from a newline only by the next row's first word, which would have fitted
+;; on the row before had the break been a newline.  A word longer than a row
+;; is cut where the row ends.  Spaces at the end of a line are lost.  An
+;; empty prompt shows a hint in a face of its own, while typed text has none.
+;;
+;; Writing it back.  No key clears a multi-line prompt and nothing else: a
+;; double Esc opens the rewind menu on an empty prompt, and a second C-c
+;; exits.  Delete and Backspace as many times as there are characters, plus
+;; one per row for what the reading may have got wrong, empty it from any
+;; cursor position; to spare ones the CLI does nothing.  The text is then
+;; typed, not pasted -- a long paste would come back as "[Pasted text #1]"
+;; -- and each newline sent as C-j, the CLI's newline key.  An image or a
+;; paste the prompt holds comes back as the text of its placeholder.
+(defvar-local k/claude-prompt-undo-stack nil
+  "Prompt texts that undo restores, while a redo chain lasts.")
+
+(defvar-local k/claude-prompt-redo-stack nil
+  "Prompt texts that redo restores, most recent first.")
+
+(defvar k/claude-prompt--replaying nil
+  "Non-nil while undo or redo itself sends keys to the terminal.")
+
+(defun k/claude-prompt--forget (&rest _)
+  "End the undo/redo chain: input other than undo and redo came in.
+Runs before every input ghostel sends, as advice on
+`ghostel--on-user-input'."
+  (unless k/claude-prompt--replaying
+    (setq k/claude-prompt-undo-stack nil
+          k/claude-prompt-redo-stack nil)))
+
+(advice-add 'ghostel--on-user-input :before #'k/claude-prompt--forget)
+
+(defun k/claude-prompt--join (rows width)
+  "Join ROWS of the prompt into its text, telling wraps from newlines.
+WIDTH is the number of columns the CLI wraps the text within."
+  (let ((text (car rows)))
+    (dolist (row (cdr rows) text)
+      (let* ((prev (car (last (split-string text "\n"))))
+             (word (car (split-string row " ")))
+             (last-word (car (last (split-string prev " ")))))
+        (setq text
+              (concat text
+                      (cond ((or (string-empty-p prev) (string-empty-p row)
+                                 (<= (+ (length prev) 1 (length word)) width))
+                             "\n")
+                            ;; A word too long for a row, cut where it ended.
+                            ((> (+ (length last-word) (length word)) width) "")
+                            (t " "))
+                      row))))))
+
+(defun k/claude-prompt-text ()
+  "Return the text of the Claude Code prompt as the screen shows it.
+Nil when the terminal cursor is not in the prompt, as in a permission
+dialog or a menu."
+  (ghostel--redraw-now (current-buffer) t)
+  (when ghostel--cursor-char-pos
+    (save-excursion
+      (goto-char ghostel--cursor-char-pos)
+      (let ((cursor (point))
+            (bound (save-excursion (forward-line -200) (point))))
+        (when (re-search-backward
+               (rx bol (any "❯>") ?\u00a0
+                   (? "[⧉ " (+ (not (any "]\n"))) "]" (? (any " \u00a0"))))
+               bound t)
+          (let* ((start (match-end 0))
+                 (rows (list (buffer-substring-no-properties
+                              start (line-end-position)))))
+            (forward-line 1)
+            (while (and (not (eobp))
+                        (looking-at
+                         (rx bol (or "  " eol) (group (* nonl)) eol))
+                        ;; The rule under the prompt: blank, full width.
+                        (not (and (> (- (line-end-position) (point)) 2)
+                                  (string-blank-p (match-string 0)))))
+              (push (match-string-no-properties 1) rows)
+              (forward-line 1))
+            (setq rows (nreverse (mapcar #'string-trim-right rows)))
+            (cond
+             ;; The mark found belongs to something above the cursor.
+             ((>= cursor (point)) nil)
+             ;; The hint of an empty prompt.
+             ((and (null (cdr rows)) (= cursor start)
+                   (get-text-property start 'face))
+              "")
+             (t (k/claude-prompt--join rows (- ghostel--term-cols 4))))))))))
+
+(defun k/claude-prompt--replace (old new)
+  "Replace the prompt, which holds OLD, with NEW."
+  (let ((k/claude-prompt--replaying t)
+        (count (+ (length old) (length (split-string old "\n")))))
+    (dotimes (_ count) (ghostel-send-key "delete"))
+    (dotimes (_ count) (ghostel-send-key "backspace"))
+    (let ((first t))
+      (dolist (line (split-string new "\n"))
+        (unless first (ghostel-send-key "j" "ctrl"))
+        (setq first nil)
+        (unless (string-empty-p line) (ghostel-send-string line))))))
+
+(defun k/claude-prompt-undo ()
+  "Undo the last edit of the Claude Code prompt, keeping it for redo.
+Outside Claude Code buffers, run `k/ghostel-undo-dwim'."
+  (interactive)
+  (let ((text (and (bound-and-true-p claude-code-ide--session)
+                   (k/claude-prompt-text))))
+    (cond
+     ((not text) (k/ghostel-undo-dwim))
+     (k/claude-prompt-undo-stack
+      (let ((old (pop k/claude-prompt-undo-stack)))
+        (push text k/claude-prompt-redo-stack)
+        (k/claude-prompt--replace text old)))
+     (t
+      (push text k/claude-prompt-redo-stack)
+      (let ((k/claude-prompt--replaying t))
+        (k/ghostel-undo-dwim))))))
+
+(defun k/claude-prompt-redo ()
+  "Redo the last undo of the Claude Code prompt."
+  (interactive)
+  (let ((text (and (bound-and-true-p claude-code-ide--session)
+                   (k/claude-prompt-text))))
+    (cond
+     ((not (bound-and-true-p claude-code-ide--session))
+      (user-error "Not a Claude Code buffer"))
+     ((not text) (user-error "The cursor is not in the prompt"))
+     ((not k/claude-prompt-redo-stack) (user-error "No further redo"))
+     (t
+      (let ((new (pop k/claude-prompt-redo-stack)))
+        (push text k/claude-prompt-undo-stack)
+        (k/claude-prompt--replace text new))))))
+
+(with-eval-after-load 'ghostel-conf
+  ;; In the map that wins over cua-mode, as the base C-z is.
+  (define-key k/ghostel-cua-override-map (kbd "C-z") #'k/claude-prompt-undo)
+  (define-key k/ghostel-cua-override-map (kbd "C-S-z") #'k/claude-prompt-redo))
+
 (provide 'claude-conf)

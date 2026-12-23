@@ -245,6 +245,8 @@
 ;; q           quit-window                    claude-conf.el
 ;; In Claude Code terminal buffers
 ;; S-<return>  claude-code-ide-insert-newline claude-code-ide.el
+;; C-z         k/claude-prompt-undo           claude-conf.el, keeps it for redo
+;; C-S-z       k/claude-prompt-redo           claude-conf.el
 
 ;;----------------------------------------------------------------------
 ;; Codex
