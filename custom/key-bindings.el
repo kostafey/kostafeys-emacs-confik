@@ -209,6 +209,7 @@
 ;; C-x g       ghostel                       ghostel-conf.el
 ;; C-x p m     ghostel-project               ghostel-conf.el
 ;; C-x p M     ghostel-project-list-buffers  ghostel-conf.el
+;; C-z         k/ghostel-undo-dwim           ghostel-conf.el, C-_ to Claude Code
 ;; In ghostel-semi-char-mode
 ;; C-x C-e     ghostel-emacs-mode            ghostel-conf.el
 ;; C-x o       k/ghostel-send-C-x-key        ghostel-conf.el, to the program

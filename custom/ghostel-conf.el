@@ -1,28 +1,30 @@
 ;;; ghostel-conf.el --- ghostel terminal configuration.  -*- lexical-binding: t -*-
 
-;; Pasting into a ghostel terminal, screenshots included.
+;; Keys taken back from cua-mode: paste, screenshots included, and undo.
 ;;
 ;; cua-mode keeps its CUA keys in `cua--cua-keys-keymap', published through
 ;; `emulation-mode-map-alists', and those maps outrank both the major mode map
-;; and `ghostel-semi-char-mode-map' -- so C-v resolves to `cua-paste' and a
-;; binding in ghostel's own maps would never be consulted.  Join the same
-;; mechanism, in front of cua's entry, switched on per buffer.  (S-<insert> is
-;; absent from that keymap, which is why it can be bound the ordinary way.)
-(defvar-local k/ghostel-paste-override nil
-  "Non-nil where `k/ghostel-paste-override-map' should take effect.")
+;; and `ghostel-semi-char-mode-map' -- so C-v resolves to `cua-paste', C-z to
+;; `undo', and a binding in ghostel's own maps would never be consulted.  Join
+;; the same mechanism, in front of cua's entry, switched on per buffer.
+;; (S-<insert> is absent from that keymap, which is why it can be bound the
+;; ordinary way.)
+(defvar-local k/ghostel-cua-override nil
+  "Non-nil where `k/ghostel-cua-override-map' should take effect.")
 
-(defvar k/ghostel-paste-override-map
+(defvar k/ghostel-cua-override-map
   (let ((map (make-sparse-keymap)))
     (define-key map (kbd "C-v") #'k/ghostel-paste-dwim)
+    (define-key map (kbd "C-z") #'k/ghostel-undo-dwim)
     map)
-  "Keymap reclaiming the paste key from cua-mode inside ghostel buffers.")
+  "Keymap reclaiming cua-mode's keys inside ghostel buffers.")
 
 (add-to-list 'emulation-mode-map-alists
-             `((k/ghostel-paste-override . ,k/ghostel-paste-override-map)))
+             `((k/ghostel-cua-override . ,k/ghostel-cua-override-map)))
 
-(defun k/ghostel-enable-paste-override ()
-  "Let `k/ghostel-paste-override-map' win over cua-mode here."
-  (setq-local k/ghostel-paste-override t))
+(defun k/ghostel-enable-cua-override ()
+  "Let `k/ghostel-cua-override-map' win over cua-mode here."
+  (setq-local k/ghostel-cua-override t))
 
 (defun k/ghostel-ace-jump-words ()
   "Let AceJump word mode find the words inside paths in ghostel."
@@ -82,6 +84,19 @@ forwarding to pick the text up."
           (ghostel-send-key "v" "meta")
         (ghostel-send-key "v" "ctrl"))
     (ghostel-yank)))
+
+(defun k/ghostel-undo-dwim ()
+  "Undo the last edit of the Claude Code prompt.
+Claude Code keeps an undo history of its own prompt and answers
+`C-_' with it (the `chat:undo' action); it has no redo.  The terminal
+buffer itself records no undo -- ghostel disables it -- so the `undo'
+cua-mode would run there finds nothing.  Outside Claude Code buffers
+C-z keeps that `undo': to a shell it would mean suspending the
+foreground job."
+  (interactive)
+  (if (bound-and-true-p claude-code-ide--session)
+      (ghostel-send-key "_" "ctrl")
+    (call-interactively #'undo)))
 
 (use-package ghostel
   :straight `(ghostel
@@ -176,8 +191,8 @@ forwarding to pick the text up."
          ("C-<up>"     . k/ghostel-scroll-backward)
          ("C-<down>"   . k/ghostel-scroll-forward)
          ("<delete>"   . (lambda () (interactive) (ghostel-send-key "d" "ctrl")))
-         ;; C-v is handled by `k/ghostel-paste-override-map' instead: a binding
-         ;; here would be shadowed by cua-mode.
+         ;; C-v and C-z are handled by `k/ghostel-cua-override-map' instead: a
+         ;; binding here would be shadowed by cua-mode.
          ("S-<insert>" . k/ghostel-paste-dwim)
          ;; Selecting and sexp motion as in any other buffer (`basic-keys').
          ;; Semi-char mode would otherwise forward these to the program, which
@@ -217,7 +232,7 @@ forwarding to pick the text up."
          :map project-prefix-map
          ("m" . ghostel-project)
          ("M" . ghostel-project-list-buffers))
-  :hook ((ghostel-mode . k/ghostel-enable-paste-override)
+  :hook ((ghostel-mode . k/ghostel-enable-cua-override)
          (ghostel-mode . k/ghostel-ace-jump-words)
          (ghostel-mode . k/ghostel-plain-spaces))
   :config
