@@ -1,6 +1,7 @@
 ;;; ghostel-conf.el --- ghostel terminal configuration.  -*- lexical-binding: t -*-
 
-;; Keys taken back from cua-mode: paste, screenshots included, and undo.
+;; Keys taken back from cua-mode: paste, screenshots included, and undo,
+;; with redo beside it.
 ;;
 ;; cua-mode keeps its CUA keys in `cua--cua-keys-keymap', published through
 ;; `emulation-mode-map-alists', and those maps outrank both the major mode map
@@ -16,6 +17,7 @@
   (let ((map (make-sparse-keymap)))
     (define-key map (kbd "C-v") #'k/ghostel-paste-dwim)
     (define-key map (kbd "C-z") #'k/ghostel-undo-dwim)
+    (define-key map (kbd "C-S-z") #'k/ghostel-redo-dwim)
     map)
   "Keymap reclaiming cua-mode's keys inside ghostel buffers.")
 
@@ -85,18 +87,33 @@ forwarding to pick the text up."
         (ghostel-send-key "v" "ctrl"))
     (ghostel-yank)))
 
+(defun k/ghostel-agent-ide-p ()
+  "Non-nil in a terminal of an `agent-ide' client, such as Codex or Pi."
+  (and (fboundp 'agent-ide-buffer-client) (agent-ide-buffer-client)))
+
 (defun k/ghostel-undo-dwim ()
-  "Undo the last edit of the Claude Code prompt.
-Claude Code keeps an undo history of its own prompt and answers
-`C-_' with it (the `chat:undo' action); it has no redo.  The terminal
-buffer itself records no undo -- ghostel disables it -- so the `undo'
-cua-mode would run there finds nothing.  Outside Claude Code buffers
-C-z keeps that `undo': to a shell it would mean suspending the
-foreground job."
+  "Undo the last edit of the agent's prompt.
+Each agent CLI keeps an undo history of its own prompt.  Claude Code
+answers `C-_' with it (the `chat:undo' action); Codex and Pi each have
+a key of their own, which `agent-ide-undo' sends.  The terminal buffer
+itself records no undo -- ghostel disables it -- so the `undo' cua-mode
+would run there finds nothing.  Outside agent terminals C-z keeps that
+`undo': to a shell it would mean suspending the foreground job."
   (interactive)
-  (if (bound-and-true-p claude-code-ide--session)
-      (ghostel-send-key "_" "ctrl")
-    (call-interactively #'undo)))
+  (cond ((bound-and-true-p claude-code-ide--session)
+         (ghostel-send-key "_" "ctrl"))
+        ((k/ghostel-agent-ide-p) (agent-ide-undo))
+        (t (call-interactively #'undo))))
+
+(defun k/ghostel-redo-dwim ()
+  "Redo the last undo in the agent's prompt.
+Codex redoes its prompt itself and Pi through the pi-ide extension;
+`agent-ide-redo' sends either its key.  Claude Code has no redo of its
+own.  Elsewhere C-S-z keeps `undo-redo'."
+  (interactive)
+  (if (k/ghostel-agent-ide-p)
+      (agent-ide-redo)
+    (call-interactively #'undo-redo)))
 
 (use-package ghostel
   :straight `(ghostel

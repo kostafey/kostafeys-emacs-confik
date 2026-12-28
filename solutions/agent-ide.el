@@ -14,8 +14,9 @@
 ;;
 ;; Each CLI is an `agent-ide-client': how its command line receives the
 ;; endpoint, how its tools are named, how the explicit editor selection
-;; reaches its prompts, and the input mode of its terminals.  Other
-;; editor context and unsaved text are fetched only on request.
+;; reaches its prompts, the input mode of its terminals and how its
+;; prompt is undone and redone.  Other editor context and unsaved text
+;; are fetched only on request.
 
 ;;; Code:
 
@@ -51,6 +52,9 @@ in sessions started afterwards."
   (buffer-prefix nil :documentation "Terminals are named *PREFIX[project]*.")
   (id-prefix nil :documentation "Prefix of the client's MCP session IDs.")
   (cli-variable nil :documentation "Variable holding the executable.")
+  (arguments
+   nil :documentation "Function returning the arguments every terminal
+of the client starts with, MCP or not, or nil.")
   (arguments-variable nil :documentation "Variable holding extra arguments.")
   (enable-mcp-variable nil :documentation "Variable enabling MCP.")
   (include-selection-variable
@@ -59,6 +63,8 @@ in sessions started afterwards."
    nil :documentation "Buffer-local variables holding a terminal's project
 root.  New terminals set the first one.")
   (input-mode nil :documentation "Minor mode enabled in the terminals.")
+  (undo nil :documentation "Command undoing the last edit of the prompt.")
+  (redo nil :documentation "Command redoing the last undo in the prompt.")
   (mcp-arguments
    nil :documentation "Function of the endpoint URL returning the CLI
 arguments that connect the client to it.")
@@ -695,7 +701,11 @@ Codex binary behind npm or Pi's Node process behind its shell script."
                 (setq id (agent-ide--register-session
                           client root buffer source)))
               (let* ((cli-args
-                      (append (agent-ide--value client 'arguments-variable)
+                      (append (when-let* ((arguments
+                                           (agent-ide-client-arguments
+                                            client)))
+                                (funcall arguments))
+                              (agent-ide--value client 'arguments-variable)
                               (and id (funcall
                                        (agent-ide-client-mcp-arguments client)
                                        (agent-ide--mcp-url id)))))
@@ -746,6 +756,29 @@ Codex binary behind npm or Pi's Node process behind its shell script."
   "Return CLIENT's live terminals whose project root is DIRECTORY."
   (agent-ide--session-buffers
    client (file-name-as-directory (expand-file-name directory))))
+
+(defun agent-ide-buffer-client ()
+  "Return the client whose terminal the current buffer is, or nil."
+  (seq-find #'agent-ide--buffer-root agent-ide--clients))
+
+(defun agent-ide--edit-prompt (slot)
+  "Run the command in SLOT of the current terminal's client."
+  (let ((client (or (agent-ide-buffer-client)
+                    (user-error "Not an agent terminal"))))
+    (call-interactively
+     (or (cl-struct-slot-value 'agent-ide-client slot client)
+         (user-error "%s has no prompt %s" (agent-ide-client-name client)
+                     slot)))))
+
+(defun agent-ide-undo ()
+  "Undo the last edit of the prompt of this terminal's agent."
+  (interactive)
+  (agent-ide--edit-prompt 'undo))
+
+(defun agent-ide-redo ()
+  "Redo the last undo in the prompt of this terminal's agent."
+  (interactive)
+  (agent-ide--edit-prompt 'redo))
 
 (defun agent-ide-send-to-buffer (buffer text)
   "Submit TEXT as a prompt to the agent terminal BUFFER.

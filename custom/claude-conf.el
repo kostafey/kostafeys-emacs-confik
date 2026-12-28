@@ -757,13 +757,14 @@ Outside Claude Code buffers, run `k/ghostel-undo-dwim'."
         (k/ghostel-undo-dwim))))))
 
 (defun k/claude-prompt-redo ()
-  "Redo the last undo of the Claude Code prompt."
+  "Redo the last undo of the Claude Code prompt.
+Outside Claude Code buffers, run `k/ghostel-redo-dwim'."
   (interactive)
   (let ((text (and (bound-and-true-p claude-code-ide--session)
                    (k/claude-prompt-text))))
     (cond
      ((not (bound-and-true-p claude-code-ide--session))
-      (user-error "Not a Claude Code buffer"))
+      (k/ghostel-redo-dwim))
      ((not text) (user-error "The cursor is not in the prompt"))
      ((not k/claude-prompt-redo-stack) (user-error "No further redo"))
      (t
@@ -772,7 +773,7 @@ Outside Claude Code buffers, run `k/ghostel-undo-dwim'."
         (k/claude-prompt--replace text new))))))
 
 (with-eval-after-load 'ghostel-conf
-  ;; In the map that wins over cua-mode, as the base C-z is.
+  ;; In the map that wins over cua-mode, as the base C-z and C-S-z are.
   (define-key k/ghostel-cua-override-map (kbd "C-z") #'k/claude-prompt-undo)
   (define-key k/ghostel-cua-override-map (kbd "C-S-z") #'k/claude-prompt-redo))
 

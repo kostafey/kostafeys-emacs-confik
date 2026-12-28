@@ -11,7 +11,8 @@
 ;; command-line MCP option, so pi-ide writes a small Pi extension, loads
 ;; it with `-e' and passes the endpoint as a flag the extension
 ;; registers.  The extension registers the endpoint as an MCP server for
-;; that session only.
+;; that session only.  It also gives Pi's prompt editor the redo it
+;; lacks, which `pi-ide-redo' asks for.
 ;; Terminals, the MCP endpoint and the editor tools come from `agent-ide'.
 ;; Explicit editor selections accompany prompts through the extension's
 ;; `before_agent_start' handler.  Other editor context and unsaved text
@@ -98,8 +99,10 @@ local models."
 
 (defconst pi-ide--extension-source
   "// Written by pi-ide.el and loaded with `pi -e'.  It connects this Pi
-// session to its Emacs MCP endpoint and attaches the explicit Emacs
-// selection to each prompt.
+// session to its Emacs MCP endpoint, attaches the explicit Emacs
+// selection to each prompt and adds a redo to the prompt editor.
+import { getKeybindings } from \"@earendil-works/pi-tui\";
+
 export default function (pi) {
   pi.registerFlag(\"emacs-ide-url\", {
     type: \"string\",
@@ -116,8 +119,48 @@ export default function (pi) {
     return typeof url === \"string\" && url ? url : undefined;
   };
 
+  // Redo.  The editor can undo but not redo, so an undo keeps the text it
+  // took away, and Shift+F7 puts that text back with setEditorText: an
+  // edit the editor's own undo takes back in one step.  The kept texts
+  // last while the editor holds what the last undo or redo left there;
+  // any other edit drops them.
+  let redo = [];
+  let left;
+  // The text before an undo, until the next input shows what it undid.
+  let undone;
+
+  const settle = (ui) => {
+    if (undone === undefined) return;
+    const text = ui.getEditorText();
+    if (text !== undone) {
+      if (undone !== left) redo = [];
+      redo.push(undone);
+      left = text;
+    }
+    undone = undefined;
+  };
+
+  pi.registerShortcut(\"shift+f7\", {
+    description: \"Redo the last undo in the editor\",
+    handler: (ctx) => {
+      const text = ctx.ui.getEditorText();
+      if (text !== left) redo = [];
+      const next = redo.pop();
+      if (next === undefined) return;
+      ctx.ui.setEditorText(next);
+      left = ctx.ui.getEditorText();
+    },
+  });
+
   // Flags are parsed after extensions load, so register the server here.
-  pi.on(\"session_start\", () => {
+  pi.on(\"session_start\", (_event, ctx) => {
+    // A terminal input listener sees each key before the editor does.
+    ctx.ui.onTerminalInput((data) => {
+      settle(ctx.ui);
+      if (getKeybindings().matches(data, \"tui.editor.undo\")) {
+        undone = ctx.ui.getEditorText();
+      }
+    });
     const url = endpoint();
     if (!url) return;
     pi.registerMcpServer(\"emacs_ide\", {
@@ -187,9 +230,13 @@ export default function (pi) {
 
 (add-hook 'kill-emacs-hook #'pi-ide--delete-extension-file)
 
+(defun pi-ide--arguments ()
+  "Return Pi arguments loading the extension."
+  (list "-e" (pi-ide--extension-file)))
+
 (defun pi-ide--mcp-arguments (url)
-  "Return Pi arguments loading the extension and connecting it to URL."
-  (append (list "-e" (pi-ide--extension-file) "--emacs-ide-url" url)
+  "Return Pi arguments connecting the extension to URL."
+  (append (list "--emacs-ide-url" url)
           (when pi-ide-include-selection
             (list "--emacs-ide-selection"))))
 
@@ -205,11 +252,14 @@ export default function (pi) {
         :buffer-prefix "pi"
         :id-prefix "pi-ide-"
         :cli-variable 'pi-ide-cli
+        :arguments #'pi-ide--arguments
         :arguments-variable 'pi-ide-arguments
         :enable-mcp-variable 'pi-ide-enable-mcp
         :include-selection-variable 'pi-ide-include-selection
         :root-variables '(pi-ide-project-root)
         :input-mode 'pi-ide-input-mode
+        :undo #'pi-ide-undo
+        :redo #'pi-ide-redo
         :mcp-arguments #'pi-ide--mcp-arguments
         ;; Pi already prefixes MCP tools with the server name, as in
         ;; `mcp__emacs_ide__read_buffer'.
@@ -234,6 +284,21 @@ export default function (pi) {
 Sends C-j, Pi's newline key in every keyboard protocol."
   (interactive)
   (ghostel-send-key "j" "ctrl"))
+
+(defun pi-ide-undo ()
+  "Undo the last edit of the Pi prompt.
+Sends Pi's undo key: Ctrl+Z on Windows, Ctrl+- elsewhere."
+  (interactive)
+  (if (eq system-type 'windows-nt)
+      (ghostel-send-key "z" "ctrl")
+    (ghostel-send-key "-" "ctrl")))
+
+(defun pi-ide-redo ()
+  "Redo the last undo in the Pi prompt.
+Pi has no redo of its own: Shift+F7 is the one the pi-ide extension
+adds."
+  (interactive)
+  (ghostel-send-key "f7" "shift"))
 
 (define-minor-mode pi-ide-input-mode
   "Keep Pi input bindings separate from other Ghostel sessions."

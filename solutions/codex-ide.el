@@ -54,6 +54,7 @@ UserPromptSubmit hook to be trusted in Codex's `/hooks' menu."
 (defvar codex-ide-input-mode)
 (defvar ghostel--term-rows)
 (declare-function ghostel-paste-string "ghostel" (string))
+(declare-function ghostel-send-key "ghostel" (key-name &optional mods))
 
 (defun codex-ide--prompt-context (buffer selection _context)
   "Return UserPromptSubmit output for SELECTION in editor BUFFER."
@@ -102,6 +103,8 @@ UserPromptSubmit hook to be trusted in Codex's `/hooks' menu."
         ;; that preceded this package.
         :root-variables '(codex-ide-project-root k/codex-project-root)
         :input-mode 'codex-ide-input-mode
+        :undo #'codex-ide-undo
+        :redo #'codex-ide-redo
         :mcp-arguments #'codex-ide--mcp-arguments
         :tool-prefix "emacs_"
         :prompt-context #'codex-ide--prompt-context
@@ -162,6 +165,19 @@ UserPromptSubmit hook to be trusted in Codex's `/hooks' menu."
   "Insert a newline in the current Codex prompt without submitting it."
   (interactive)
   (ghostel-paste-string "\n"))
+
+(defun codex-ide-undo ()
+  "Undo the last edit of the Codex prompt.
+Sends F7, which Codex binds to its composer undo on every platform,
+next to Alt+Z (Ctrl+Z on Windows)."
+  (interactive)
+  (ghostel-send-key "f7"))
+
+(defun codex-ide-redo ()
+  "Redo the last undo in the Codex prompt.
+Sends Shift+F7, the composer redo that goes with F7."
+  (interactive)
+  (ghostel-send-key "f7" "shift"))
 
 (define-minor-mode codex-ide-input-mode
   "Keep Codex input bindings separate from other Ghostel sessions."

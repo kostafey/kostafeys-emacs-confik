@@ -209,7 +209,8 @@
 ;; C-x g       ghostel                       ghostel-conf.el
 ;; C-x p m     ghostel-project               ghostel-conf.el
 ;; C-x p M     ghostel-project-list-buffers  ghostel-conf.el
-;; C-z         k/ghostel-undo-dwim           ghostel-conf.el, C-_ to Claude Code
+;; C-z         k/ghostel-undo-dwim           ghostel-conf.el, the agent's undo
+;; C-S-z       k/ghostel-redo-dwim           ghostel-conf.el, the agent's redo
 ;; In ghostel-semi-char-mode
 ;; C-x C-e     ghostel-emacs-mode            ghostel-conf.el
 ;; C-x o       k/ghostel-send-C-x-key        ghostel-conf.el, to the program
@@ -255,6 +256,9 @@
 ;; In codex-ide-input-mode
 ;; S-<return>  codex-ide-insert-newline      codex-ide.el
 ;; S-RET       codex-ide-insert-newline      codex-ide.el
+;; In Codex terminal buffers
+;; C-z         codex-ide-undo                codex-ide.el, F7 to Codex
+;; C-S-z       codex-ide-redo                codex-ide.el, S-<f7> to Codex
 
 ;;----------------------------------------------------------------------
 ;; Pi
@@ -263,6 +267,9 @@
 ;; In pi-ide-input-mode
 ;; S-<return>  pi-ide-insert-newline         pi-ide.el
 ;; S-RET       pi-ide-insert-newline         pi-ide.el
+;; In Pi terminal buffers
+;; C-z         pi-ide-undo                   pi-ide.el, C-- to Pi, Windows C-z
+;; C-S-z       pi-ide-redo                   pi-ide.el, S-<f7> to the extension
 
 ;;----------------------------------------------------------------------
 ;; gptel
