@@ -647,8 +647,9 @@ METHOD and PARAMS are passed through untouched."
 ;; empty prompt shows a hint in a face of its own, while typed text has none.
 ;;
 ;; Writing it back.  No key clears a multi-line prompt and nothing else: a
-;; double Esc opens the rewind menu on an empty prompt, and a second C-c
-;; exits.  Delete and Backspace as many times as there are characters, plus
+;; double Esc opens the rewind menu on an empty prompt, a second C-c exits,
+;; and C-l, though the CLI lists it for that, leaves the prompt as it is.
+;; Delete and Backspace as many times as there are characters, plus
 ;; one per row for what the reading may have got wrong, empty it from any
 ;; cursor position; to spare ones the CLI does nothing.  The text is then
 ;; typed, not pasted -- a long paste would come back as "[Pasted text #1]"
@@ -771,6 +772,98 @@ Outside Claude Code buffers, run `k/ghostel-redo-dwim'."
       (let ((new (pop k/claude-prompt-redo-stack)))
         (push text k/claude-prompt-undo-stack)
         (k/claude-prompt--replace text new))))))
+
+;; ----------------------------------------------------------------------
+;; Clearing the prompt.
+;;
+;; The screen cannot tell what to clear: a prompt taller than the CLI shows
+;; is scrolled, its hidden part a "↑ N more" in the rule above it.  The one
+;; way the CLI hands the whole prompt over is $EDITOR: on ^G it writes the
+;; prompt to a claude-prompt-UUID.md file, runs the editor on it, and once
+;; the editor exits reads the file back as an edit its own undo takes back
+;; in one step, the way it does a typed one.  So sessions started here get
+;; this Emacs, through emacsclient, as $EDITOR and $VISUAL, and clearing
+;; sends ^G with the server set to empty the file the next emacsclient
+;; brings and to send it back unvisited.  Any other ^G (`C-q C-g') opens the
+;; prompt in a buffer here, and C-x # hands it back.
+(defvar k/claude-prompt--clear-time nil
+  "When `k/claude-prompt-clear' last sent ^G; nil once the file came.")
+
+(defun k/claude-prompt--editor ()
+  "Return a $EDITOR command line that visits files in this Emacs.
+Nil when the server is not running or emacsclient is not found."
+  (require 'server)
+  (let ((client (or (locate-file "emacsclient" (list invocation-directory)
+                                 exec-suffixes #'file-executable-p)
+                    (executable-find "emacsclient"))))
+    (when (and client (bound-and-true-p server-process))
+      ;; The CLI runs it through a shell; quoted, a path may hold spaces.
+      (mapconcat
+       (lambda (arg) (concat "\"" arg "\""))
+       (list client
+             (if server-use-tcp
+                 (concat "--server-file="
+                         (expand-file-name server-name server-auth-dir))
+               (concat "--socket-name="
+                       (expand-file-name server-name server-socket-dir))))
+       " "))))
+
+(defun k/claude-code-ide--with-editor (orig &rest args)
+  "Run ORIG with ARGS, the CLI session spawn, with this Emacs as $EDITOR.
+Marks the process, so that `k/claude-prompt-clear' knows its ^G comes
+here.  Around `claude-code-ide--create-terminal-session'."
+  (let* ((editor (k/claude-prompt--editor))
+         (process-environment
+          (if editor
+              (append (list (concat "EDITOR=" editor)
+                            (concat "VISUAL=" editor))
+                      process-environment)
+            process-environment))
+         (result (apply orig args)))
+    (when (and editor (processp (cdr-safe result)))
+      (process-put (cdr result) 'k/claude-editor t))
+    result))
+
+(advice-add 'claude-code-ide--create-terminal-session
+            :around #'k/claude-code-ide--with-editor)
+
+(defun k/claude-prompt--take-file (orig files proc &optional nowait)
+  "Empty the prompt file the CLI sends for `k/claude-prompt-clear'.
+Around `server-visit-files', ORIG, with FILES, PROC and NOWAIT: the
+file is not visited, so a client with no other file returns at once."
+  (let ((prompt
+         (and k/claude-prompt--clear-time
+              (< (- (float-time) k/claude-prompt--clear-time) 2)
+              (seq-find (lambda (file)
+                          (string-match-p
+                           (rx "claude-prompt-" (+ (any "0-9a-f-")) ".md" eos)
+                           (car file)))
+                        files))))
+    (if (not prompt)
+        (funcall orig files proc nowait)
+      (setq k/claude-prompt--clear-time nil)
+      (write-region "" nil (car prompt) nil 'silent)
+      (when-let* ((rest (remove prompt files)))
+        (funcall orig rest proc nowait)))))
+
+(advice-add 'server-visit-files :around #'k/claude-prompt--take-file)
+
+(defun k/claude-prompt-clear ()
+  "Clear the Claude Code prompt; undo brings it back.
+Outside Claude Code buffers, send the key to the terminal."
+  (interactive)
+  (let ((process (get-buffer-process (current-buffer))))
+    (cond
+     ((not (bound-and-true-p claude-code-ide--session))
+      (ghostel--send-event))
+     ((not (and process (process-get process 'k/claude-editor)))
+      (user-error "This session has no Emacs as $EDITOR; restart it"))
+     (t
+      (setq k/claude-prompt--clear-time (float-time))
+      (ghostel-send-key "g" "ctrl")))))
+
+(with-eval-after-load 'ghostel
+  (define-key ghostel-semi-char-mode-map (kbd "C-l") #'k/claude-prompt-clear))
 
 (with-eval-after-load 'ghostel-conf
   ;; In the map that wins over cua-mode, as the base C-z and C-S-z are.

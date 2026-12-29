@@ -248,6 +248,7 @@
 ;; S-<return>  claude-code-ide-insert-newline claude-code-ide.el
 ;; C-z         k/claude-prompt-undo           claude-conf.el, keeps it for redo
 ;; C-S-z       k/claude-prompt-redo           claude-conf.el
+;; C-l         k/claude-prompt-clear          claude-conf.el, C-z brings it back
 
 ;;----------------------------------------------------------------------
 ;; Codex

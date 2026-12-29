@@ -183,11 +183,12 @@ own.  Elsewhere C-S-z keeps `undo-redo'."
          ("C-x o"   . k/ghostel-send-C-x-key)
          ("C-x y"   . k/ghostel-send-C-x-key)
          ;; `ghostel-mode-map' sends C-g on to the program, and Claude Code
-         ;; answers ^G by opening the prompt in $EDITOR -- a window outside
-         ;; Emacs, with the session parked on "Save and close editor to
-         ;; continue..." until it is closed.  Nothing here wants to type ^G
-         ;; anyway: the interrupt is `C-c C-c' and the quit `C-c C-\', and
-         ;; `C-q C-g' still sends it for the rare program that reads it.
+         ;; answers ^G by opening the prompt in $EDITOR -- a buffer here, see
+         ;; claude-conf.el -- with the session parked on "Save and close
+         ;; editor to continue..." until C-x # ends it.  Nothing here wants
+         ;; to type ^G anyway: the interrupt is `C-c C-c' and the quit
+         ;; `C-c C-\', and `C-q C-g' still sends it for the rare program that
+         ;; reads it.
          ;; Copy and Emacs modes bind C-g to `ghostel-readonly-exit', char
          ;; mode goes on sending it -- both are what they should be.
          ("C-g"  . k/ghostel-keyboard-quit)
