@@ -830,7 +830,9 @@ here.  Around `claude-code-ide--create-terminal-session'."
 (defun k/claude-prompt--take-file (orig files proc &optional nowait)
   "Empty the prompt file the CLI sends for `k/claude-prompt-clear'.
 Around `server-visit-files', ORIG, with FILES, PROC and NOWAIT: the
-file is not visited, so a client with no other file returns at once."
+file is not visited, and a client with no other file is let go at once.
+The server would let it go itself, but not on Windows: there each
+client asks for a frame, which keeps an empty one waiting."
   (let ((prompt
          (and k/claude-prompt--clear-time
               (< (- (float-time) k/claude-prompt--clear-time) 2)
@@ -843,8 +845,11 @@ file is not visited, so a client with no other file returns at once."
         (funcall orig files proc nowait)
       (setq k/claude-prompt--clear-time nil)
       (write-region "" nil (car prompt) nil 'silent)
-      (when-let* ((rest (remove prompt files)))
-        (funcall orig rest proc nowait)))))
+      (if-let* ((rest (remove prompt files)))
+          (funcall orig rest proc nowait)
+        ;; After `server-execute' is done with the client.
+        (run-at-time 0 nil #'server-delete-client proc)
+        nil))))
 
 (advice-add 'server-visit-files :around #'k/claude-prompt--take-file)
 
