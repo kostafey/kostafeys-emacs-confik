@@ -56,6 +56,23 @@ for any picture, plus `PNG' from the Snipping Tool."
                                 (member name '("BITMAP" "DIB" "DIBV5" "PNG")))))
                         targets)))))
 
+(defun k/ghostel-image-names-line (text)
+  "Return TEXT, trimmed, if it is one line naming an image file.
+Claude Code takes a bracketed paste of nothing but names of existing
+image files -- one or several on a line, quoted or with escaped
+spaces -- for files dropped onto the terminal, and attaches the
+pictures in place of the text.  The same characters typed stay text.
+Nil for text over several lines, which the CLI keeps as text anyway,
+and for text with any other control character, which typing would
+turn into a key."
+  (let ((line (string-trim text))
+        (case-fold-search t))
+    (and (not (string-match-p "[[:cntrl:]]" line))
+         (string-match-p (rx "." (or "png" "jpg" "jpeg" "gif" "webp")
+                             (or eos (not alnum)))
+                         line)
+         line)))
+
 (defun k/ghostel-paste-dwim ()
   "Paste the clipboard into the terminal, screenshots included.
 
@@ -69,13 +86,19 @@ The image branch is limited to Claude Code, Codex and Pi buffers: to a shell
 C-v means `quoted-insert', so sending it there would only arm the next
 keystroke to be taken literally.
 
+A line of text naming an image file is typed into Claude Code rather
+than pasted, so that it arrives as the text it is: pasted, the CLI
+would attach the picture instead (see `k/ghostel-image-names-line').
+
 Everything else is a text paste through `ghostel-yank', which wraps it
 in bracketed paste -- a multi-line paste then arrives as one block
 instead of as a run of Return keys, which is what `cua-paste' would have
 produced by inserting into the buffer and leaving ghostel's foreign-edit
 forwarding to pick the text up."
   (interactive)
-  (if (and (k/ghostel-clipboard-image-p)
+  (let (line)
+    (cond
+     ((and (k/ghostel-clipboard-image-p)
            (or (bound-and-true-p codex-ide-project-root)
                (bound-and-true-p k/codex-project-root)
                (bound-and-true-p pi-ide-project-root)
@@ -84,8 +107,11 @@ forwarding to pick the text up."
                (not (or (bound-and-true-p codex-ide-project-root)
                         (bound-and-true-p k/codex-project-root))))
           (ghostel-send-key "v" "meta")
-        (ghostel-send-key "v" "ctrl"))
-    (ghostel-yank)))
+        (ghostel-send-key "v" "ctrl")))
+     ((and (bound-and-true-p claude-code-ide--session)
+           (setq line (k/ghostel-image-names-line (current-kill 0))))
+      (ghostel-send-string line))
+     (t (ghostel-yank)))))
 
 (defun k/ghostel-agent-ide-p ()
   "Non-nil in a terminal of an `agent-ide' client, such as Codex or Pi."
