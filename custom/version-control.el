@@ -28,6 +28,14 @@
 ;; the mode's activation until after init specifically so this value is honored.
 (setq magit-auto-revert-mode nil)
 
+;; Do not warn when a Magit buffer gets lines longer than
+;; `long-line-threshold', as a diff of a minified, generated or one-line
+;; file (JS, CSS, JSON, SVG, source map) does.  Magit still turns off
+;; section highlighting and hunk fontification there, until the buffer is
+;; recreated.  A `defvar' in magit-section, so a plain `setq' before load
+;; holds.
+(setq magit-show-long-lines-warning nil)
+
 (custom-set-variables
  '(magit-save-some-buffers (quote dontask)))
 
