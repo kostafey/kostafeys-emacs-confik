@@ -4,7 +4,8 @@
   :straight '(npm-mode :type git :host github
 			                 :repo "mojochao/npm-mode" :branch "master")
   ;; `js-base-mode' covers js and js-ts modes.
-  :hook ((js-base-mode js-json-mode json-ts-mode typescript-ts-base-mode)
+  :hook ((js-base-mode js-json-mode json-ts-mode typescript-ts-base-mode
+          astro-ts-mode)
          . npm-mode))
 (use-package web-mode
   :straight '(web-mode :type git :host github
@@ -62,18 +63,17 @@
 ;; Google Apps Script.
 (add-to-list 'auto-mode-alist '("\\.gs\\'" . javascript-mode))
 
-(defun k/jsx-tag-pair (data)
-  "Return the names of the JSX tag pair in show-paren DATA, or nil.
-DATA is what `treesit-show-paren-data' returns.  The result is
+(defun k/treesit-tag-pair (data name-of)
+  "Return the names of the tag pair in show-paren DATA, or nil.
+DATA is what `treesit-show-paren-data' returns.  NAME-OF is called
+with the node of each of its two ranges and returns the name node of
+that tag, or nil if the node is no tag.  The result is
 \((START . END) . (START . END)), as `hl-tags-context' wants it."
   (when data
     (let ((names
            (mapcar
             (lambda (range)
-              (let ((tag (treesit-node-on (car range) (cdr range))))
-                (and (member (treesit-node-type tag)
-                             '("jsx_opening_element" "jsx_closing_element"))
-                     (treesit-node-child-by-field-name tag "name"))))
+              (funcall name-of (treesit-node-on (car range) (cdr range))))
             (list (cons (nth 0 data) (nth 1 data))
                   (cons (nth 2 data) (nth 3 data))))))
       (and (car names) (cadr names)
@@ -82,15 +82,21 @@ DATA is what `treesit-show-paren-data' returns.  The result is
                  (cons (treesit-node-start (cadr names))
                        (treesit-node-end (cadr names))))))))
 
+(defun k/jsx-tag-name (node)
+  "The name node of NODE, a JSX opening or closing tag, or nil."
+  (and (member (treesit-node-type node)
+               '("jsx_opening_element" "jsx_closing_element"))
+       (treesit-node-child-by-field-name node "name")))
+
 (defun k/jsx-show-paren-data ()
   "`treesit-show-paren-data', leaving JSX tag pairs to hl-tags-mode."
   (let ((data (treesit-show-paren-data)))
-    (unless (k/jsx-tag-pair data)
+    (unless (k/treesit-tag-pair data #'k/jsx-tag-name)
       data)))
 
 (defun k/jsx-tag-context ()
   "The JSX tag pair at point for `hl-tags-context-function'."
-  (k/jsx-tag-pair (treesit-show-paren-data)))
+  (k/treesit-tag-pair (treesit-show-paren-data) #'k/jsx-tag-name))
 
 (define-derived-mode k/jsx-ts-mode js-ts-mode "JSX"
   "`js-ts-mode' for JSX files.
@@ -175,6 +181,75 @@ whose bin directory is on PATH."
 ;; eglot starts in `tsx-ts-mode' only, with typescript-language-server, the
 ;; server it picks for it by default; in `.ts' files it stays off.
 (add-hook 'tsx-ts-mode-hook #'eglot-ensure)
+
+;;------------------------------------------------------------
+;; Astro
+;;
+;; `astro-ts-mode' needs the html, astro, typescript and css grammars: the
+;; frontmatter, scripts and expressions are TypeScript, the styles CSS.
+;; It cannot be loaded before they are there: loading it compiles
+;; TypeScript queries, and warns while the astro grammar is missing.  Its
+;; autoloads, run at every start, would warn too, so straight does not
+;; load them, and `.astro' files go to `k/astro-ts-mode-maybe', which
+;; installs the missing grammars first.  The mode moved off GitHub, where
+;; only an archive is left.
+(use-package astro-ts-mode
+  :straight '(astro-ts-mode
+              :type git :host nil
+              :repo "https://git.isincredibly.gay/srxl/astro-ts-mode.git"
+              :branch "main"
+              :build (:not autoloads))
+  :commands astro-ts-mode)
+
+;; The astro grammar recipe astro-ts-mode.el pins, repeated here to
+;; install the grammar before that file is loaded.
+(add-to-list 'treesit-language-source-alist
+             '(astro "https://github.com/virchau13/tree-sitter-astro"
+                     :commit "213f6e6973d9b456c6e50e86f19f66877e7ef0ee"))
+
+(defun k/astro-ts-mode-maybe ()
+  "Turn on `astro-ts-mode', installing the grammars it needs first.
+They are installed as `treesit-auto-install-grammar' says; while one
+is still missing, the buffer gets `fundamental-mode'."
+  ;; These pin the html, css and typescript grammar recipes.
+  (require 'html-ts-mode)
+  (require 'css-mode)
+  (require 'typescript-ts-mode)
+  (if (seq-every-p #'treesit-ensure-installed '(html astro css typescript))
+      (astro-ts-mode)
+    (fundamental-mode)))
+
+(add-to-list 'auto-mode-alist '("\\.astro\\'" . k/astro-ts-mode-maybe))
+
+(defun k/astro-tag-name (node)
+  "The name node of NODE, a start or end tag of Astro, or nil."
+  (and (member (treesit-node-type node) '("start_tag" "end_tag"))
+       (car (treesit-filter-child
+             node (lambda (child)
+                    (equal (treesit-node-type child) "tag_name"))))))
+
+(defun k/astro-show-paren-data ()
+  "`html-ts-mode--show-paren-data', leaving tag pairs to hl-tags-mode."
+  (let ((data (html-ts-mode--show-paren-data)))
+    (unless (k/treesit-tag-pair data #'k/astro-tag-name)
+      data)))
+
+(defun k/astro-tag-context ()
+  "The Astro tag pair at point for `hl-tags-context-function'."
+  (k/treesit-tag-pair (html-ts-mode--show-paren-data) #'k/astro-tag-name))
+
+(defun k/astro-tags-setup ()
+  "Highlight only the names of a matching tag pair, as in JSX.
+`html-ts-mode', which `astro-ts-mode' derives from, matches tags whole,
+attributes and all, as parens; hl-tags-mode takes them over."
+  (setq-local show-paren-data-function #'k/astro-show-paren-data)
+  (require 'hl-tags-mode)
+  (setq-local hl-tags-context-function #'k/astro-tag-context)
+  (hl-tags-mode 1))
+
+(add-hook 'astro-ts-mode-hook #'k/astro-tags-setup)
+(with-eval-after-load 'astro-ts-mode
+  (define-key astro-ts-mode-map (kbd "C-c C-c") 'k/npm-mode-build))
 
 ;;------------------------------------------------------------
 ;; web-mode

@@ -346,8 +346,8 @@
 
 ;;----------------------------------------------------------------------
 ;; JavaScript
-;; In js-mode, js-ts-mode, js-json-mode, json-ts-mode, typescript-ts-mode
-;; and tsx-ts-mode
+;; In js-mode, js-ts-mode, js-json-mode, json-ts-mode, typescript-ts-mode,
+;; tsx-ts-mode and astro-ts-mode
 ;; C-c C-c     k/npm-mode-build              js-conf.el
 
 ;; In rst-mode, unbound to leave the global C-M-a menu
